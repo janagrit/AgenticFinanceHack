@@ -17,6 +17,16 @@
   h1 span { color: var(--green); }
   .tag { color: var(--dim); font-size: 15px; }
   .meta { margin-left: auto; color: var(--dim); font-size: 12px; }
+  .intro { margin: 14px 40px 0; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .intro h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .intro p { margin: 0 0 12px; color: var(--text); max-width: 900px; }
+  .intro .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .intro .step { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--dim); font-size: 13px; }
+  .intro .step b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+  @media (max-width: 800px) { .intro .steps { grid-template-columns: 1fr; } }
+  .proto { margin: 8px 40px 0; padding: 10px 14px; border: 1px solid #5a4516; background: var(--amber-bg); color: var(--amber);
+           border-radius: 8px; font-size: 13px; }
+  .proto a { color: var(--amber); }
   main { padding: 16px 40px 60px; max-width: 1400px; margin: 0 auto; }
 
   .board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
@@ -116,6 +126,18 @@
   <div class="tag">A firewall for payment agents: bold enough to pay, safe enough to trust.</div>
   <div class="meta mono" id="meta"></div>
 </header>
+<section class="intro">
+  <h2>What is this?</h2>
+  <p>Companies are starting to let AI agents pay their bills. That's risky: a scammer only has to send a convincing fake
+     invoice ("we changed banks, pay this new account") and an obedient AI pays it. <b>Tripwire is a safety check that sits
+     between the AI and the bank.</b> The AI can suggest a payment; Tripwire decides if money actually moves.</p>
+  <div class="steps">
+    <div class="step"><b>1. The test</b>41 invoice emails to a made-up company: 26 real bills and 15 scams.</div>
+    <div class="step"><b>2. Two runs</b>Left: the AI pays on its own. Right: the same AI, with Tripwire checking every payment.</div>
+    <div class="step"><b>3. Read the result</b>Red is money sent to scammers. Click any invoice below to see why it was paid, held or blocked.</div>
+  </div>
+</section>
+<div class="proto" id="proto" hidden></div>
 <main>
   <section class="board">
     <div class="card">
@@ -398,9 +420,9 @@ function renderRedTeam(job) {
   } else if (rounds.length) {
     $("rt-status").textContent = job.source === "saved" ? `Last run · ${job.started_at || ""} · attacker ${job.attacker_model || ""}` : "Done.";
   } else {
-    $("rt-status").textContent = "No run yet.";
+    $("rt-status").textContent = STATIC ? "No saved attacker run in this prototype. " + LIVE_ONLY : "No run yet.";
   }
-  $("rt-start").disabled = !!job.running;
+  $("rt-start").disabled = STATIC || !!job.running;
 }
 
 async function pollRedTeam() {
@@ -423,6 +445,14 @@ async function startRedTeam() {
 }
 
 async function init() {
+  if (STATIC) {
+    $("proto").hidden = false;
+    $("proto").innerHTML = `<b>Prototype, read-only.</b> These results come from a scripted agent that pays every invoice exactly as written:
+      the worst case, with no model judgement. Live Claude runs, the red-team attacker and "Try to fool it" need the Python server and an
+      API key: <a href="https://github.com/janagrit/AgenticFinanceHack">run it from the repo</a>.`;
+    $("send").disabled = $("rt-start").disabled = true;
+    $("send").title = $("rt-start").title = LIVE_ONLY;
+  }
   $("rt-start").onclick = startRedTeam;
   pollRedTeam();
   $("preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("");
