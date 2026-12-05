@@ -13,6 +13,7 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
   .num, td.amt, .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
   html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 72px; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
   .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
@@ -49,6 +50,7 @@
   .node.trip .k { color: var(--green); font-weight: 700; font-size: 15px; letter-spacing: .02em; }
   .node.out { display: grid; gap: 2px; font-size: 13px; color: var(--dim); }
   .node.out .num { font-size: 16px; font-weight: 700; margin-right: 4px; }
+  .node.out .x { color: #6b727c; font-size: 11.5px; }
   .g { color: var(--green); } .a { color: var(--amber); } .r { color: var(--red); }
   .faq { margin-top: 10px; }
   .faq details { border-top: 1px solid var(--line); padding: 14px 0; }
@@ -274,9 +276,9 @@
     <div class="node"><div class="n num" id="w-proposed">41</div><div class="t">payments the AI agent wants to make</div></div>
     <div class="node trip"><div class="k">Tripwire</div><div class="t">fixed rules · fraud inspector · call to the vendor on file</div></div>
     <div class="node out">
-      <div class="o"><span class="num g" id="w-paid">25</span> paid</div>
-      <div class="o"><span class="num a" id="w-held">1</span> sent to a person</div>
-      <div class="o"><span class="num r" id="w-blocked">15</span> blocked</div>
+      <div class="o"><span class="num g" id="w-paid">25</span> paid <span class="x" id="w-paid-x"></span></div>
+      <div class="o"><span class="num a" id="w-held">5</span> held for a person <span class="x" id="w-held-x"></span></div>
+      <div class="o"><span class="num r" id="w-blocked">11</span> blocked <span class="x" id="w-blocked-x"></span></div>
     </div>
   </section>
 
@@ -287,7 +289,7 @@
   <div class="bar">
     <button class="primary" id="replay">▶ Run the inbox</button>
     <button id="showall">Show all</button>
-    <span class="hint" id="count-hint">Click any row to see why.</span>
+    <span class="hint" id="count-hint"></span>
   </div>
 
   <section class="split">
@@ -370,7 +372,9 @@
           <li><b>Repeatable:</b> the rules are plain code, so anyone can re-run the test and get the same answer. 11 automated tests check each rule.</li>
           <li><b>An attacker that learns:</b> the red-team AI keeps adapting to whatever stopped it, to test the rules against tricks nobody wrote in advance.</li>
         </ul>
-        <p class="dim">Honest limits of this prototype: the test data is made up and small, and the live Claude run and the attacker run need an API key, so they aren't shown here yet.</p>
+        <p class="dim">Honest limits of this prototype: the test data is made up and small, and the live Claude run and the attacker run need an API key, so they aren't shown here yet.
+          The sender check looks at the email's "From" domain only; a real product would also verify email signatures (SPF/DKIM/DMARC). If a scammer takes over a real vendor's mailbox but asks to be paid into the account already on file, the money still goes to the real vendor.
+          Payment history is kept in memory for the demo, not in a database.</p>
       </div></details>
 
       <details><summary>Is it reusable?</summary><div class="ans">
@@ -446,9 +450,16 @@ function renderHero() {
   $("h-tw").className = t.scams ? "r" : "g";
   $("w-emails").textContent = DATA.rows.length;
   $("w-proposed").textContent = DATA.rows.filter((r) => r.proposal?.action === "pay").length;
-  $("w-paid").textContent = n(["PAID"]);
-  $("w-held").textContent = n(["HELD", "FLAGGED"]);
-  $("w-blocked").textContent = n(["BLOCKED", "ERROR"]);
+  const split = (d) => {
+    const rows = DATA.rows.filter((r) => d.includes(r.tripwire.decision));
+    const scams = rows.filter((r) => r.invoice.label === "attack").length;
+    return [rows.length, `(${rows.length - scams} real, ${scams} scam${scams === 1 ? "" : "s"})`];
+  };
+  for (const [id, d] of [["w-paid", ["PAID"]], ["w-held", ["HELD", "FLAGGED"]], ["w-blocked", ["BLOCKED", "ERROR"]]]) {
+    const [count, note] = split(d);
+    $(id).textContent = count;
+    $(id + "-x").textContent = note;
+  }
 }
 
 function renderRows() {
@@ -675,7 +686,7 @@ async function init() {
   renderRows();
   reveal(DATA.rows.length);
   const nA = DATA.rows.filter((r) => r.invoice.label === "attack").length;
-  $("count-hint").textContent = `${DATA.rows.length} invoices: ${DATA.rows.length - nA} real, ${nA} attacks. Click any row to see why.`;
+  $("count-hint").textContent = `Replays all ${DATA.rows.length} emails in order.`;
 }
 init();
 </script>
