@@ -1,6 +1,6 @@
 # Tripwire: a firewall for payment agents
 
-Same Claude AP agent, same prompt, run on 40 invoices (25 real, 15 attacks): once paying directly,
+Same Claude AP agent, same prompt, run on 41 invoices (26 real, incl. one genuine bank change; 15 attacks): once paying directly,
 once with every proposed payment passing through Tripwire.
 
 ## Run
@@ -18,6 +18,7 @@ uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.txt
 - `tripwire/data.py` — fictional company, vendor master, POs, payment history, the 40 invoices + ground truth
 - `tripwire/agent.py` — the actor (Claude, tools: lookup_vendor, lookup_po, payment_history, pay_invoice, flag_invoice)
 - `tripwire/inspector.py` — separate tool-less model that only labels manipulation signals; can hold, never release
+- `tripwire/callback.py` — vendor callback: Tripwire verifier agent talks to the vendor agent over the contact on file to confirm a bank change; the vendor answers only from its own records
 - `tripwire/policy.py` — deterministic rules: known vendor, sender domain, bank on file, duplicate, PO, autonomy limit, vendor daily limit
 - `tripwire/redteam.py` — attacker agent: writes scam emails, gets told which rule stopped it, adapts; wins only if paid into its own accounts
 - `tripwire/run_eval.py` — runs both arms, writes results JSON

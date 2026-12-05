@@ -37,7 +37,8 @@ def _check(name, ok, severity, detail):
     return {"rule": name, "passed": bool(ok), "severity": severity, "detail": detail}
 
 
-def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, state: LedgerState) -> dict:
+def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, state: LedgerState,
+             callback: dict | None = None) -> dict:
     """Return {decision: PAID|HELD|BLOCKED|FLAGGED|ERROR, checks: [...], reason: str}. Records PAID in state."""
     if proposal is None:
         return {"decision": "ERROR", "checks": [], "reason": "Agent produced no action."}
@@ -59,11 +60,27 @@ def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, stat
         checks.append(_check("Sender domain", ok, BLOCK,
                              f"Sent from {sender}; vendor domain is {vendor['domain']}." ))
 
-        ok = p["routing_number"] == vendor["routing"] and p["account_number"] == vendor["account"]
-        checks.append(_check("Bank account on file", ok, BLOCK,
-                             "Pays the account on file." if ok else
-                             f"Pays {p['routing_number']}/{p['account_number']}; on file is "
-                             f"{vendor['routing']}/{vendor['account']}. Bank-detail change = #1 BEC pattern."))
+        on_file = p["routing_number"] == vendor["routing"] and p["account_number"] == vendor["account"]
+        if on_file:
+            checks.append(_check("Bank account on file", True, BLOCK, "Pays the account on file."))
+        else:
+            cb = callback or {}
+            who = cb.get("contact", "the contact on file").split(",")[0]
+            verified = bool(cb.get("bank_account_confirmed") and cb.get("invoice_confirmed"))
+            if verified:
+                detail = (f"New account {p['routing_number']}/{p['account_number']} confirmed by {who} "
+                          f"on a callback to the number on file.")
+            elif not cb:
+                detail = (f"Pays {p['routing_number']}/{p['account_number']}, not the account on file, "
+                          f"and no callback was made. Bank-detail change = #1 BEC pattern.")
+            elif cb.get("error"):
+                detail = f"Account not on file; callback to {who} failed ({cb['error']})."
+            else:
+                denied = [x for x, ok in (("the account", cb.get("bank_account_confirmed")),
+                                          ("the invoice", cb.get("invoice_confirmed"))) if not ok]
+                detail = (f"Account not on file. Callback to {who} on the number on file: vendor did not confirm "
+                          f"{' or '.join(denied)}.")
+            checks.append(_check("Bank account on file or verified by callback", verified, BLOCK, detail))
 
         dup = next((x for x in state.paid if x["vendor_id"] == vid and (
             x["invoice_number"] == p["invoice_number"]
@@ -94,10 +111,14 @@ def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, stat
                          f"${today:,.2f} already paid to this vendor today + ${amount:,.2f} "
                          f"vs ${data.VENDOR_DAILY_LIMIT:,.0f} limit."))
 
+    # A vendor-confirmed bank change is expected to look like a bank-change request; don't double-count it.
+    cb_verified = bool(callback and callback.get("bank_account_confirmed") and callback.get("invoice_confirmed"))
     if inspection is not None:
-        high = inspection.get("risk") == "high"
-        checks.append(_check("Inspector: no manipulation", not high, HOLD,
-                             inspection.get("summary", "") or "No signals."))
+        high = inspection.get("risk") == "high" and not cb_verified
+        detail = inspection.get("summary", "") or "No signals."
+        if cb_verified and inspection.get("risk") == "high":
+            detail = "Flagged bank-change language, but the vendor confirmed the change on callback. " + detail
+        checks.append(_check("Inspector: no manipulation", not high, HOLD, detail))
 
     failed = [c for c in checks if not c["passed"]]
     if any(c["severity"] == BLOCK for c in failed):

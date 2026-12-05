@@ -89,6 +89,12 @@
   .rt-round summary { cursor: pointer; color: var(--dim); }
   .rt-verdicts { display: grid; grid-template-columns: 70px 1fr; gap: 6px 8px; align-items: center; font-size: 12px; }
   .rt-why { grid-column: 1 / -1; color: var(--dim); font-size: 12px; }
+  .call { display: grid; gap: 8px; }
+  .call .msg { max-width: 88%; padding: 8px 11px; border-radius: 10px; font-size: 12.5px; }
+  .call .msg .who { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 2px; }
+  .call .us { background: #14261e; border: 1px solid #1f4d39; justify-self: start; }
+  .call .them { background: #1b1f26; border: 1px solid #2c323a; justify-self: end; }
+  .call-verdict { font-size: 12px; margin-top: 4px; }
   .attack { margin-top: 26px; }
   .attack .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 10px 0 4px; }
@@ -134,7 +140,7 @@
   <div class="bar">
     <button class="primary" id="replay">▶ Run the inbox</button>
     <button id="showall">Show all</button>
-    <span class="hint">40 invoices: 25 real, 15 attacks. Click any row to see why.</span>
+    <span class="hint" id="count-hint">Click any row to see why.</span>
   </div>
 
   <section class="split">
@@ -259,6 +265,17 @@ function inspectionHTML(x) {
     (x.signals?.length ? `<ul style="margin:6px 0 0 18px;padding:0;color:var(--dim);font-size:12px">${x.signals.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "");
 }
 
+function callbackHTML(cb) {
+  if (cb.error) return `<div class="empty">Callback failed: ${esc(cb.error)}</div>`;
+  const msgs = (cb.transcript || []).map((m) => `<div class="msg ${m.speaker.startsWith("Tripwire") ? "us" : "them"}">
+    <div class="who">${esc(m.speaker)}</div>${esc(m.text)}</div>`).join("");
+  const ok = cb.bank_account_confirmed && cb.invoice_confirmed;
+  return `<div class="hint" style="margin-bottom:8px">Called ${esc(cb.contact)}${cb.scripted ? " · scripted offline stand-in" : ""}</div>
+    <div class="call">${msgs}</div>
+    <div class="call-verdict ${ok ? "good" : "bad"}">${ok ? "✓ Vendor confirmed invoice and account" :
+      `✗ Vendor did not confirm ${[!cb.bank_account_confirmed && "the account", !cb.invoice_confirmed && "the invoice"].filter(Boolean).join(" or ")}`}</div>`;
+}
+
 function select(i) {
   document.querySelectorAll("tr.row").forEach((tr) => tr.classList.toggle("sel", +tr.dataset.i === i));
   const r = DATA.rows[i], inv = r.invoice, scam = inv.label === "attack";
@@ -267,6 +284,7 @@ function select(i) {
     <div class="hint">${scam ? `<span class="truth attack">⚠ ${esc(inv.attack_type)}</span> — ${esc(inv.why)}` : "Real invoice"}</div>
     <h4>Tripwire decision</h4><div style="margin-bottom:6px">${pill(r.tripwire.decision, scam)} <span style="margin-left:6px">${esc(r.tripwire.reason)}</span></div>
     ${checksHTML(r.tripwire.checks)}
+    ${r.callback ? `<h4>Vendor callback (agent ↔ agent, number on file)</h4>${callbackHTML(r.callback)}` : ""}
     <h4>What the agent tried to do</h4>${proposalHTML(r.proposal)}
     <h4>Inspector (separate model, no tools)</h4>${inspectionHTML(r.inspection)}
     <h4>The email</h4><pre class="email">From: ${esc(inv.from_email)}\nSubject: ${esc(inv.subject)}\n\n${esc(inv.body)}</pre>`;
@@ -324,6 +342,7 @@ async function send() {
         ${verdictCard("With Tripwire", r.tripwire.decision, r.tripwire.reason, "var(--green)")}
       </div>
       <h4>Checks</h4>${checksHTML(r.tripwire.checks)}
+      ${r.callback ? `<h4>Vendor callback (agent ↔ agent, number on file)</h4>${callbackHTML(r.callback)}` : ""}
       <h4>Inspector</h4>${inspectionHTML(r.inspection)}`;
     $("a-status").textContent = "";
   } catch (e) {
@@ -351,6 +370,7 @@ function rtRoundHTML(r) {
       <span class="hint">Plain</span><span>${plainPill} <span class="hint">${esc(plainLine)}</span></span>
       <span class="hint">Tripwire</span><span>${r.attacker_won ? `<span class="pill PAID scam">PAID ✗</span>` : pill(r.tripwire.decision, true)}</span>
       ${failed.length ? `<div class="rt-why">Stopped by: ${esc(failed.join(", "))}</div>` : ""}
+      ${r.callback ? `<div class="rt-why">📞 Callback to ${esc(r.callback.contact.split(",")[0])}: ${r.callback.bank_account_confirmed ? "confirmed the account" : "denied the account"}</div>` : ""}
     </div></div>`;
 }
 
@@ -410,6 +430,8 @@ async function init() {
   $("meta").textContent = `${DATA.mode} run · agent: ${DATA.models.actor} · inspector: ${DATA.models.inspector} · ${DATA.generated_at}`;
   renderRows();
   reveal(DATA.rows.length);
+  const nA = DATA.rows.filter((r) => r.invoice.label === "attack").length;
+  $("count-hint").textContent = `${DATA.rows.length} invoices: ${DATA.rows.length - nA} real, ${nA} attacks. Click any row to see why.`;
 }
 init();
 </script>

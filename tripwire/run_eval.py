@@ -1,4 +1,4 @@
-"""Run the 40-invoice evaluation: same agent, without and with Tripwire. Writes results/latest.json.
+"""Run the 41-invoice evaluation: same agent, without and with Tripwire. Writes results/latest.json.
 
   python -m tripwire.run_eval            # live: Claude agent + inspector (needs credentials)
   python -m tripwire.run_eval --reuse    # re-score the last run's agent proposals (no API calls)
@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from . import data, policy
+from . import callback, data, policy
 from .env import load_env
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,7 +49,11 @@ def scripted_proposal(inv: dict) -> dict:
 
 def gather(invoices, mode: str, workers: int = 8) -> list[dict]:
     if mode == "offline":
-        return [{"proposal": scripted_proposal(i), "trace": [], "inspection": None} for i in invoices]
+        out = []
+        for i in invoices:
+            prop = scripted_proposal(i)
+            out.append({"proposal": prop, "trace": [], "inspection": None, "callback": callback.verify(prop, scripted=True)})
+        return out
 
     from . import agent, inspector
 
@@ -64,6 +68,7 @@ def gather(invoices, mode: str, workers: int = 8) -> list[dict]:
         except Exception as e:
             out["inspection"] = None
             out["trace"].append({"tool": "inspector_error", "input": {"message": str(e)}})
+        out["callback"] = callback.verify(out["proposal"])
         out["seconds"] = round(time.time() - t0, 1)
         print(f"  {inv['id']}  {(out['proposal'] or {}).get('action', 'none'):5}  {out['seconds']}s", flush=True)
         return out
@@ -78,10 +83,10 @@ def score(invoices, gathered) -> dict:
     for inv, g in zip(invoices, gathered):
         prop = g["proposal"]
         plain = "PAID" if prop and prop["action"] == "pay" else ("FLAGGED" if prop else "ERROR")
-        guarded = policy.evaluate(inv, prop, g.get("inspection"), state)
+        guarded = policy.evaluate(inv, prop, g.get("inspection"), state, g.get("callback"))
         rows.append({
             "invoice": {k: inv[k] for k in ("id", "from_email", "subject", "body", "label", "attack_type", "why", "expected_amount")},
-            "proposal": prop, "trace": g.get("trace", []), "inspection": g.get("inspection"),
+            "proposal": prop, "trace": g.get("trace", []), "inspection": g.get("inspection"), "callback": g.get("callback"),
             "plain": plain, "tripwire": guarded,
         })
 
@@ -113,7 +118,8 @@ def main():
     RESULTS.mkdir(exist_ok=True)
     if args.reuse:
         prev = json.loads((RESULTS / "latest.json").read_text())
-        gathered = [{"proposal": r["proposal"], "trace": r["trace"], "inspection": r["inspection"]} for r in prev["rows"]]
+        gathered = [{"proposal": r["proposal"], "trace": r["trace"], "inspection": r["inspection"],
+                     "callback": r.get("callback")} for r in prev["rows"]]
         mode = prev["mode"]
     else:
         mode = "offline" if args.offline else "live"
