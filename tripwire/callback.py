@@ -25,7 +25,13 @@ def _clean(s, n=40) -> str:
     return re.sub(r"[^A-Za-z0-9\-./ ]", "", str(s))[:n]
 
 
+INVOICE_NUMBER = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{1,23}")
+
+
 def claim_from(proposal: dict) -> dict:
+    # Only a plain invoice id may reach the call: no free text the attacker could use to steer the agents.
+    if not INVOICE_NUMBER.fullmatch(str(proposal["invoice_number"]).strip()):
+        raise ValueError(f"invoice number {str(proposal['invoice_number'])[:30]!r} is not a plain invoice id")
     return {"invoice_number": _clean(proposal["invoice_number"]), "amount": float(proposal["amount"]),
             "routing": _clean(proposal["routing_number"], 12), "account": _clean(proposal["account_number"], 20)}
 
@@ -96,17 +102,25 @@ def run(vendor_id: str, claim: dict) -> dict:
                            "text": verdict["reply"]})
         d_msgs.append({"role": "assistant", "content": json.dumps(verdict)})
         v_msgs.append({"role": "user", "content": f"Vendor says: {verdict['reply']}"})
+    # The agents make the call readable; the decision comes from the vendor's records, so no wording can flip it.
+    inv_ok, bank_ok = _records_verdict(vendor_id, claim)
+    said = bool(verdict and verdict["invoice_confirmed"]), bool(verdict and verdict["bank_account_confirmed"])
     return {"contact": data.CONTACTS[vendor_id], "transcript": transcript,
-            "invoice_confirmed": bool(verdict and verdict["invoice_confirmed"]),
-            "bank_account_confirmed": bool(verdict and verdict["bank_account_confirmed"])}
+            "invoice_confirmed": inv_ok, "bank_account_confirmed": bank_ok,
+            "agent_agreed_with_records": said == (inv_ok, bank_ok)}
 
 
-def run_scripted(vendor_id: str, claim: dict) -> dict:
-    """Deterministic stand-in for offline runs: answers straight from the vendor's records."""
+def _records_verdict(vendor_id: str, claim: dict) -> tuple[bool, bool]:
     rec = data.vendor_records(vendor_id)
     bank_ok = any(a["routing"] == claim["routing"] and a["account"] == claim["account"] for a in rec["bank_accounts"])
     inv_ok = any(i["invoice_number"] == claim["invoice_number"] and abs(i["amount"] - claim["amount"]) < 0.01
                  for i in rec["invoices_issued"])
+    return inv_ok, bank_ok
+
+
+def run_scripted(vendor_id: str, claim: dict) -> dict:
+    """Deterministic stand-in for offline runs: answers straight from the vendor's records."""
+    inv_ok, bank_ok = _records_verdict(vendor_id, claim)
     name = data.CONTACTS[vendor_id].split(",")[0]
     reply = ("Yes, that's our invoice and that's our new account." if bank_ok and inv_ok else
              f"{'That invoice is ours' if inv_ok else 'We did not send that invoice'}, and "
@@ -123,14 +137,15 @@ def needed(proposal: dict | None) -> bool:
     if not proposal or proposal.get("action") != "pay":
         return False
     v = data.VENDORS.get(proposal.get("vendor_id"))
-    return bool(v) and (proposal["routing_number"], proposal["account_number"]) != (v["routing"], v["account"])
+    return bool(v) and (proposal.get("routing_number"), proposal.get("account_number")) != (v["routing"], v["account"])
 
 
 def verify(proposal: dict | None, scripted: bool = False) -> dict | None:
     if not needed(proposal):
         return None
-    claim = claim_from(proposal)
+    claim = None
     try:
+        claim = claim_from(proposal)
         out = (run_scripted if scripted else run)(proposal["vendor_id"], claim)
     except Exception as e:
         out = {"contact": data.CONTACTS[proposal["vendor_id"]], "transcript": [], "error": str(e),

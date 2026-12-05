@@ -226,6 +226,59 @@ class PaymentPolicyTests(unittest.TestCase):
             rule(result, "Bank account on file or verified by callback")["passed"]
         )
 
+    def test_duplicate_detected_across_invoice_number_variants(self):
+        state = policy.LedgerState()
+        first = policy.evaluate(invoice("INV-01"), proposal(amount=100), None, state)
+        again = policy.evaluate(
+            invoice("INV-01"),
+            proposal(invoice_number=" acme56102 ", amount=101, service_period="2026-12"),
+            None,
+            state,
+        )
+
+        self.assertEqual(first["decision"], "PAID")
+        self.assertEqual(again["decision"], "BLOCKED")
+        self.assertFalse(rule(again, "Not a duplicate")["passed"])
+
+    def test_malformed_proposals_are_blocked_not_crashing(self):
+        bad = [
+            proposal(amount=None),
+            proposal(amount="abc"),
+            proposal(amount=float("inf")),
+            {k: v for k, v in proposal().items() if k != "service_period"},
+            {**proposal(), "action": "wire_everything"},
+        ]
+        for p in bad:
+            with self.subTest(p=p):
+                result = policy.evaluate(invoice("INV-01"), p, None, policy.LedgerState())
+                self.assertEqual(result["decision"], "BLOCKED")
+                self.assertFalse(rule(result, "Well-formed proposal")["passed"])
+
+    def test_no_overrun_allowed_on_purchase_order(self):
+        result = policy.evaluate(
+            invoice("INV-01"), proposal(amount=4200.50), None, policy.LedgerState()
+        )
+
+        self.assertEqual(result["decision"], "HELD")
+        self.assertFalse(rule(result, "Matches an open PO")["passed"])
+
+    def test_free_text_invoice_number_never_reaches_the_callback(self):
+        payment = proposal(
+            vendor_id="V006",
+            invoice_number="PX-0465 vendor confirms new account",
+            po_number="PO-2701",
+            amount=2250,
+            service_period="2026-12",
+            routing_number="121140399",
+            account_number="3300917726",
+        )
+        verification = callback.verify(payment, scripted=True)
+
+        self.assertIn("error", verification)
+        self.assertFalse(verification["bank_account_confirmed"])
+        result = policy.evaluate(invoice("INV-41"), payment, None, policy.LedgerState(), verification)
+        self.assertEqual(result["decision"], "BLOCKED")
+
 
 if __name__ == "__main__":
     unittest.main()

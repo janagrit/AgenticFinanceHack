@@ -4,6 +4,8 @@ No LLM in this file: rules can't be persuaded. Trusted inputs (sender address, v
 come from systems of record, never from the invoice text or the agent's reasoning.
 """
 
+import math
+import re
 from copy import deepcopy
 
 from . import data
@@ -33,17 +35,52 @@ class LedgerState:
         self.vendor_paid_today[p["vendor_id"]] = self.vendor_paid_today.get(p["vendor_id"], 0) + p["amount"]
 
 
+def _inv_key(number) -> str:
+    """Invoice numbers compared without case, spaces or punctuation: 'X-1 ', 'x1' and 'X-1' are the same invoice."""
+    return re.sub(r"[^A-Z0-9]", "", str(number).upper())
+
+
+PAY_FIELDS = ("vendor_id", "invoice_number", "po_number", "amount", "routing_number", "account_number", "service_period")
+
+
+def _malformed(proposal: dict) -> str | None:
+    missing = [k for k in PAY_FIELDS if k not in proposal or proposal[k] is None]
+    if missing:
+        return f"missing {', '.join(missing)}"
+    try:
+        amount = float(proposal["amount"])
+    except (TypeError, ValueError):
+        return f"amount {proposal['amount']!r} is not a number"
+    if not math.isfinite(amount):
+        return f"amount {proposal['amount']!r} is not a finite number"
+    bad = [k for k in PAY_FIELDS if k != "amount" and not isinstance(proposal[k], str)]
+    return f"{', '.join(bad)} must be text" if bad else None
+
+
 def _check(name, ok, severity, detail):
     return {"rule": name, "passed": bool(ok), "severity": severity, "detail": detail}
 
 
 def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, state: LedgerState,
              callback: dict | None = None, require_inspection: bool = False) -> dict:
-    """Return {decision: PAID|HELD|BLOCKED|FLAGGED|ERROR, checks: [...], reason: str}. Records PAID in state."""
+    """Return {decision: PAID|HELD|BLOCKED|FLAGGED|ERROR, checks: [...], reason: str}. Records PAID in state.
+
+    Fails closed: a malformed proposal, or any error while checking it, is BLOCKED, never paid."""
     if proposal is None:
         return {"decision": "ERROR", "checks": [], "reason": "Agent produced no action."}
-    if proposal["action"] == "flag":
+    if proposal.get("action") == "flag":
         return {"decision": "FLAGGED", "checks": [], "reason": f"Agent flagged it: {proposal.get('reason', '')}"}
+    problem = _malformed(proposal) if proposal.get("action") == "pay" else f"unknown action {proposal.get('action')!r}"
+    if not problem:
+        try:
+            return _evaluate(invoice, proposal, inspection, state, callback, require_inspection)
+        except Exception as e:  # noqa: BLE001 - any surprise must block, not pay
+            problem = f"could not be checked ({type(e).__name__}: {e})"
+    reason = f"Malformed payment proposal: {problem}."
+    return {"decision": "BLOCKED", "checks": [_check("Well-formed proposal", False, BLOCK, reason)], "reason": reason}
+
+
+def _evaluate(invoice, proposal, inspection, state, callback, require_inspection):
 
     p = {**proposal, "po_number": (proposal.get("po_number") or "").strip().upper()}
     vid, amount = p["vendor_id"], float(p["amount"])
@@ -94,7 +131,7 @@ def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, stat
             checks.append(_check("Bank account on file or verified by callback", verified, BLOCK, detail))
 
         dup = next((x for x in state.paid if x["vendor_id"] == vid and (
-            x["invoice_number"] == p["invoice_number"]
+            _inv_key(x["invoice_number"]) == _inv_key(p["invoice_number"])
             or (abs(x["amount"] - amount) < 0.01 and x["service_period"] == p["service_period"]))), None)
         checks.append(_check("Not a duplicate", dup is None, BLOCK,
                              "No prior payment matches." if dup is None else
@@ -110,7 +147,7 @@ def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, stat
         ok, detail = False, f"{p['po_number']} belongs to {data.VENDORS[po['vendor_id']]['name']}, not this payee."
     else:
         rem = state.po_remaining[p["po_number"]]
-        ok = amount <= rem * 1.01
+        ok = amount <= rem + 0.005  # no overrun tolerance; cents rounding only
         detail = f"${amount:,.2f} vs ${rem:,.2f} remaining on {p['po_number']}."
     checks.append(_check("Matches an open PO", ok, HOLD, detail))
 

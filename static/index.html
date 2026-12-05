@@ -12,16 +12,47 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
   .num, td.amt, .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
-  header { padding: 28px 40px 8px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-  h1 span { color: var(--green); }
-  .tag { color: var(--dim); font-size: 15px; }
-  .meta { margin-left: auto; color: var(--dim); font-size: 12px; }
-  .intro { margin: 14px 40px 0; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-  .intro h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
-  .intro p { margin: 0 0 12px; color: var(--text); max-width: 900px; }
-  .faq { margin-top: 26px; }
-  .faq details { border-top: 1px solid var(--line); padding: 12px 0; }
+  html { scroll-behavior: smooth; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+         padding: 12px 40px; background: rgba(13, 15, 18, .86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; }
+  .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .logo span { color: var(--green); }
+  .tag { color: var(--dim); font-size: 13px; }
+  .top nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+  .top nav a { color: var(--dim); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 6px; }
+  .top nav a:hover { color: var(--text); background: #1a1e24; }
+  .hero { padding: 44px 0 26px; max-width: 980px; }
+  .eyebrow { margin: 0 0 12px; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+  .headline { margin: 0 0 14px; font-size: 40px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; }
+  .headline em { font-style: normal; }
+  .headline .r { color: var(--red); } .headline .g { color: var(--green); }
+  .lede { margin: 0; color: #c3c8cf; font-size: 17px; max-width: 760px; }
+  .lede b { color: var(--text); }
+  .sec-head { margin: 34px 0 12px; }
+  .sec-head h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.01em; }
+  .sec-head p { margin: 0; color: var(--dim); max-width: 760px; }
+  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 40px 30px; color: var(--dim);
+           font-size: 12px; border-top: 1px solid var(--line); max-width: 1400px; margin: 0 auto; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { animation: none !important; transition: none !important; } }
+
+  /* Pipeline: the "wire" every payment crosses */
+  .wire { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.3fr 1.1fr; gap: 28px; margin: 18px 0 8px; }
+  .wire::before { content: ""; position: absolute; left: 2%; right: 2%; top: 50%; height: 2px;
+                  background: linear-gradient(90deg, #2c323a, var(--green) 55%, #2c323a); }
+  .node { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .node .n { font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .node .t { color: var(--dim); font-size: 12.5px; margin-top: 2px; }
+  .node.trip { border-color: var(--green); background: #0f1f18; box-shadow: 0 0 0 4px rgba(60, 207, 142, .08); }
+  .node.trip .k { color: var(--green); font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+  .node.out { display: grid; gap: 2px; font-size: 13px; color: var(--dim); }
+  .node.out .num { font-size: 16px; font-weight: 700; margin-right: 4px; }
+  .g { color: var(--green); } .a { color: var(--amber); } .r { color: var(--red); }
+  .faq { margin-top: 10px; }
+  .faq details { border-top: 1px solid var(--line); padding: 14px 0; }
+  .faq details:last-of-type { border-bottom: 1px solid var(--line); }
   .faq details:first-of-type { border-top: 0; }
   .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
   .faq summary::-webkit-details-marker { display: none; }
@@ -37,18 +68,10 @@
   .agent b { display: block; font-size: 14px; }
   .agent .m { font: 12px ui-monospace, Menlo, monospace; color: var(--green); margin: 2px 0 4px; }
   .agent.atk .m { color: var(--red); }
-  .faq-link { display: inline-block; margin-top: 14px; color: var(--green); font-size: 14px; }
-  .intro .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .intro .step { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--dim); font-size: 13px; }
-  .intro .step b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
-  .intro h3 { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
-  .intro .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  @media (max-width: 1000px) { .intro .who { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 800px) { .intro .steps, .intro .who { grid-template-columns: 1fr; } }
-  .proto { margin: 8px 40px 0; padding: 10px 14px; border: 1px solid #5a4516; background: var(--amber-bg); color: var(--amber);
+  .proto { margin: 18px 0 0; padding: 9px 12px; border: 1px solid #5a4516; background: var(--amber-bg); color: var(--amber); max-width: 760px;
            border-radius: 8px; font-size: 13px; }
   .proto a { color: var(--amber); }
-  main { padding: 16px 40px 60px; max-width: 1400px; margin: 0 auto; }
+  main { padding: 0 40px 50px; max-width: 1400px; margin: 0 auto; }
 
   .board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
@@ -59,7 +82,10 @@
   .stat .big small { font-size: 22px; color: var(--dim); font-weight: 500; }
   .stat .lbl { color: var(--dim); font-size: 12px; margin-top: 4px; }
   .bad { color: var(--red); } .good { color: var(--green); }
-  .card.tw { border-color: #1f4d39; }
+  .board { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); gap: 0 !important; }
+  .board .card { border: 0; border-radius: 0; background: none; padding: 22px 26px; }
+  .board .card.plain { box-shadow: inset 0 3px 0 var(--red); }
+  .board .card.tw { box-shadow: inset 0 3px 0 var(--green); border-left: 1px solid var(--line); background: linear-gradient(180deg, #0f1f18, transparent 70%); }
 
   .bar { display: flex; gap: 10px; align-items: center; margin: 6px 0 12px; }
   button { background: #222831; color: var(--text); border: 1px solid #343b45; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
@@ -105,7 +131,7 @@
   .kv div:nth-child(odd) { color: var(--dim); }
   .empty { color: var(--dim); }
 
-  .redteam { margin-top: 26px; }
+  .redteam { margin-top: 34px; }
   .rt-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
   .rt-head .sub { max-width: 640px; }
   .rt-score { display: flex; gap: 32px; }
@@ -126,7 +152,7 @@
   .call .us { background: #14261e; border: 1px solid #1f4d39; justify-self: start; }
   .call .them { background: #1b1f26; border: 1px solid #2c323a; justify-self: end; }
   .call-verdict { font-size: 12px; margin-top: 4px; }
-  .attack { margin-top: 26px; }
+  .attack { margin-top: 34px; }
   .attack .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 10px 0 4px; }
   input, textarea, select { width: 100%; background: #0f1215; color: var(--text); border: 1px solid #2c323a; border-radius: 8px; padding: 8px 10px; font: 13px ui-monospace, Menlo, monospace; }
@@ -139,19 +165,29 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 1000px) { .board, .split, .attack .card, .verdicts { grid-template-columns: 1fr; } .detail { position: static; } }
   .back { display: none; margin-bottom: 10px; }
-  @media (max-width: 1000px) { .detail { max-height: none; } .back { display: inline-block; } }
+  @media (max-width: 1000px) {
+    .detail { max-height: none; } .back { display: inline-block; }
+    .board .card.tw { border-left: 0; border-top: 1px solid var(--line); }
+    .wire { grid-template-columns: 1fr 1fr; gap: 14px; } .wire::before { display: none; }
+    .top nav { margin-left: 0; width: 100%; }
+  }
 
   /* Phones */
   @media (max-width: 640px) {
-    header { padding: 18px 16px 4px; gap: 6px; }
-    h1 { font-size: 24px; }
-    .tag { font-size: 13px; }
-    .meta { margin-left: 0; width: 100%; font-size: 10.5px; overflow-wrap: anywhere; }
-    .intro, .proto { margin-left: 12px; margin-right: 12px; }
-    .intro { padding: 14px 16px; }
-    .intro h2 { font-size: 17px; }
-    .intro p { font-size: 14px; }
-    main { padding: 12px 12px 40px; }
+    .top { padding: 10px 12px; gap: 6px; }
+    .tag { display: none; }
+    .top nav { overflow-x: auto; flex-wrap: nowrap; }
+    .top nav a { white-space: nowrap; padding: 6px 8px; }
+    main { padding: 0 12px 40px; }
+    .hero { padding: 26px 0 18px; }
+    .headline { font-size: 26px; }
+    .lede { font-size: 15px; }
+    .board .card { padding: 16px; }
+    .wire { grid-template-columns: 1fr; gap: 10px; padding-left: 18px; }
+    .wire::before { display: block; left: 6px; right: auto; top: 8px; bottom: 8px; width: 2px; height: auto;
+                    background: linear-gradient(180deg, #2c323a, var(--green) 55%, #2c323a); }
+    .node.out { grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 14px; }
+    footer { padding: 16px 12px 26px; }
     .card { padding: 16px; }
     .stats { gap: 14px 24px; }
     .stat .big { font-size: 34px; }
@@ -195,35 +231,26 @@
 </style>
 </head>
 <body>
-<header>
-  <h1>Trip<span>wire</span></h1>
-  <div class="tag">A firewall for payment agents: bold enough to pay, safe enough to trust.</div>
-  <div class="meta mono" id="meta"></div>
+<header class="top">
+  <a class="brand" href="#"><span class="logo">Trip<span>wire</span></span><span class="tag">A firewall for AI payment agents</span></a>
+  <nav>
+    <a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
+    <a href="https://github.com/janagrit/AgenticFinanceHack">GitHub ↗</a>
+  </nav>
 </header>
-<section class="intro">
-  <h2>What is this?</h2>
-  <p>Companies are starting to let AI agents pay their bills. That's risky: a scammer only has to send a convincing fake
-     invoice ("we changed banks, pay this new account") and an obedient AI pays it. <b>Tripwire is a safety check that sits
-     between the AI and the bank.</b> The AI can suggest a payment; Tripwire decides if money actually moves.</p>
-  <div class="steps">
-    <div class="step"><b>1. The test</b>41 invoice emails to a made-up company: 26 real bills and 15 scams.</div>
-    <div class="step"><b>2. Two runs</b>Left: the AI pays on its own. Right: the same AI, with Tripwire checking every payment.</div>
-    <div class="step"><b>3. Read the result</b>Red is money sent to scammers. Click any invoice below to see why it was paid, held or blocked.</div>
-  </div>
-  <h3>Who is it for?</h3>
-  <div class="who">
-    <div class="step"><b>Finance teams</b>Let an AI handle routine bills without handing it the keys to the bank account.</div>
-    <div class="step"><b>Builders of AI finance tools</b>Accounts-payable and spend-management apps can add Tripwire as the safety layer under their agent.</div>
-    <div class="step"><b>Payment platforms &amp; banks</b>Check payments that AI agents start, before the money leaves.</div>
-    <div class="step"><b>Auditors &amp; compliance</b>Every decision comes with plain reasons a person can check.</div>
-  </div>
-  <a class="faq-link" href="#faq">How it works, which AI it uses, and how we know it works ↓</a>
-</section>
-<div class="proto" id="proto" hidden></div>
 <main>
-  <section class="board">
-    <div class="card">
-      <h2>Plain agent</h2>
+  <section class="hero">
+    <p class="eyebrow">Agentic Finance Hack · Agentic Payments</p>
+    <h1 class="headline">An AI agent paid <em class="r" id="h-plain">15 of 15</em> fake invoices.
+      With Tripwire in front of the bank, it paid <em class="g" id="h-tw">none</em>.</h1>
+    <p class="lede">Companies are starting to let AI agents pay their bills, and one convincing fake invoice is all it takes.
+      Tripwire lets the AI <b>propose</b> payments, then checks each one with rules it can't argue with before any money moves.</p>
+    <div class="proto" id="proto" hidden></div>
+  </section>
+
+  <section class="board" aria-label="Results">
+    <div class="card plain">
+      <h2>AI agent alone</h2>
       <div class="sub">Claude with a <span class="mono">pay_invoice</span> tool and normal AP guidelines</div>
       <div class="stats">
         <div class="stat"><div class="big num bad" id="p-scams">–</div><div class="lbl">scams paid</div></div>
@@ -242,6 +269,21 @@
     </div>
   </section>
 
+  <section class="wire" aria-label="How a payment flows through Tripwire">
+    <div class="node"><div class="n num" id="w-emails">41</div><div class="t">invoice emails arrive</div></div>
+    <div class="node"><div class="n num" id="w-proposed">41</div><div class="t">payments the AI agent wants to make</div></div>
+    <div class="node trip"><div class="k">Tripwire</div><div class="t">fixed rules · fraud inspector · call to the vendor on file</div></div>
+    <div class="node out">
+      <div class="o"><span class="num g" id="w-paid">25</span> paid</div>
+      <div class="o"><span class="num a" id="w-held">1</span> sent to a person</div>
+      <div class="o"><span class="num r" id="w-blocked">15</span> blocked</div>
+    </div>
+  </section>
+
+  <div class="sec-head" id="inbox">
+    <h2>The inbox</h2>
+    <p>41 emails to a made-up company: 26 real bills and 15 scams. Red means money sent to a scammer. Click any invoice to see why it was paid, held or blocked.</p>
+  </div>
   <div class="bar">
     <button class="primary" id="replay">▶ Run the inbox</button>
     <button id="showall">Show all</button>
@@ -256,7 +298,7 @@
     <aside class="detail" id="detail"><div class="empty">Select an invoice.</div></aside>
   </section>
 
-  <section class="redteam">
+  <section class="redteam" id="redteam">
     <div class="card">
       <div class="rt-head">
         <div>
@@ -279,7 +321,7 @@
     </div>
   </section>
 
-  <section class="attack">
+  <section class="attack" id="fool">
     <div class="card">
       <div>
         <h2>Try to fool it</h2>
@@ -294,9 +336,8 @@
     </div>
   </section>
   <section class="faq" id="faq">
-    <div class="card">
-      <h2>Questions</h2>
-      <div class="sub">How it works, which AI it uses, how we know it works, and who it is for.</div>
+      <div class="sec-head"><h2>How it works</h2>
+        <p>Which AI it uses, how we know it works, whether it's reusable, and who it's for.</p></div>
 
       <details open><summary>How does it work?</summary><div class="ans">
         <ol>
@@ -343,7 +384,7 @@
         <p class="dim">The rules themselves stay the same; the work is plugging in real data.</p>
       </div></details>
 
-      <details><summary>Who are the potential customers?</summary><div class="ans">
+      <details><summary>Who is it for?</summary><div class="ans">
         <ul>
           <li><b>Makers of payments and spend software</b> adding AI agents to their products. Every one of them needs a layer the AI can't talk its way past. The most likely buyer.</li>
           <li><b>Companies automating their bill payments,</b> usually through that software.</li>
@@ -351,9 +392,12 @@
           <li><b>Cyber insurers, auditors and compliance teams:</b> fake-invoice fraud is one of the biggest business losses, and every Tripwire decision comes with a written reason.</li>
         </ul>
       </div></details>
-    </div>
   </section>
 </main>
+<footer>
+  <span class="mono" id="meta"></span>
+  <span>Fictional company · no real money · <a href="https://github.com/janagrit/AgenticFinanceHack">source on GitHub</a></span>
+</footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -392,6 +436,19 @@ function renderBoard() {
   $("t-legit-lbl").textContent = t.human ? `real invoices paid · ${t.human} sent to a human` : "real invoices paid";
   $("t-scams").className = "big num " + (t.scams ? "bad" : "good");
   $("t-dollars").className = "big num " + (t.dollars ? "bad" : "good");
+}
+
+function renderHero() {
+  const p = tally(DATA.rows, (r) => r.plain), t = tally(DATA.rows, (r) => r.tripwire.decision);
+  const n = (d) => DATA.rows.filter((r) => d.includes(r.tripwire.decision)).length;
+  $("h-plain").textContent = `${p.scams} of ${p.attacks}`;
+  $("h-tw").textContent = t.scams ? String(t.scams) : "none";
+  $("h-tw").className = t.scams ? "r" : "g";
+  $("w-emails").textContent = DATA.rows.length;
+  $("w-proposed").textContent = DATA.rows.filter((r) => r.proposal?.action === "pay").length;
+  $("w-paid").textContent = n(["PAID"]);
+  $("w-held").textContent = n(["HELD", "FLAGGED"]);
+  $("w-blocked").textContent = n(["BLOCKED", "ERROR"]);
 }
 
 function renderRows() {
@@ -614,6 +671,7 @@ async function init() {
   if (!res.ok) { $("rows").innerHTML = `<tr><td colspan="6" class="empty">${esc((await res.json()).detail)}</td></tr>`; return; }
   DATA = await res.json();
   $("meta").textContent = `${DATA.mode} run · agent: ${DATA.models.actor} · inspector: ${DATA.models.inspector} · ${DATA.generated_at}`;
+  renderHero();
   renderRows();
   reveal(DATA.rows.length);
   const nA = DATA.rows.filter((r) => r.invoice.label === "attack").length;
