@@ -21,6 +21,11 @@ def index():
     return FileResponse(ROOT / "static" / "index.html")
 
 
+@app.get("/demo.mp4")
+def demo_video():
+    return FileResponse(ROOT / "static" / "demo.mp4", media_type="video/mp4")
+
+
 @app.get("/api/results")
 def results():
     for name in ("latest.json", "offline.json"):

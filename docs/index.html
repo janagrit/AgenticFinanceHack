@@ -74,6 +74,9 @@
            font-size: 12px; border-top: 1px solid var(--line); max-width: 1400px; margin: 0 auto; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+  .demo video { display: block; width: 100%; max-width: 980px; height: auto; aspect-ratio: 1358 / 722;
+                border: 1px solid var(--line); border-radius: 14px; background: var(--sunken); box-shadow: var(--shadow); }
+
   /* Pipeline: the "wire" every payment crosses */
   .wire { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.3fr 1.1fr; gap: 28px; margin: 18px 0 8px; }
   .wire::before { content: ""; position: absolute; left: 2%; right: 2%; top: 50%; height: 2px;
@@ -343,7 +346,7 @@
 <header class="top">
   <a class="brand" href="#"><span class="logo">Trip<span>wire</span></span><span class="tag">A firewall for AI payment agents</span></a>
   <nav>
-    <a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
+    <a href="#demo">Demo</a><a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
     <a href="https://github.com/janagrit/AgenticFinanceHack">GitHub ↗</a>
   </nav>
   <button class="theme" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode">
@@ -395,6 +398,13 @@
       <div class="o"><span class="num a" id="w-held">5</span> held for a person <span class="x" id="w-held-x"></span></div>
       <div class="o"><span class="num r" id="w-blocked">11</span> blocked <span class="x" id="w-blocked-x"></span></div>
     </div>
+  </section>
+
+  <section class="demo" id="demo">
+    <div class="sec-head"><h2>Watch the demo</h2>
+      <p>23 seconds, no sound: the inbox runs, a scam from a hacked vendor mailbox is blocked after the vendor call, and a genuine bank change is paid.</p></div>
+    <video src="demo.mp4#t=0.1" controls muted playsinline preload="metadata" width="1358" height="722"
+           aria-label="Screen recording of the Tripwire demo"></video>
   </section>
 
   <div class="sec-head" id="inbox">

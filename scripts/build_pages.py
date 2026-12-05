@@ -30,6 +30,8 @@ def main():
         shutil.copy(redteam, OUT / "redteam.json")
     else:
         (OUT / "redteam.json").unlink(missing_ok=True)
+    if (ROOT / "static" / "demo.mp4").exists():
+        shutil.copy(ROOT / "static" / "demo.mp4", OUT / "demo.mp4")
     (OUT / ".nojekyll").write_text("")
     print(f"Built {OUT} from {results.name}" + (" + redteam_latest.json" if redteam.exists() else ""))
 
