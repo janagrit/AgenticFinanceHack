@@ -23,7 +23,10 @@
   .intro .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .intro .step { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--dim); font-size: 13px; }
   .intro .step b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
-  @media (max-width: 800px) { .intro .steps { grid-template-columns: 1fr; } }
+  .intro h3 { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+  .intro .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1000px) { .intro .who { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 800px) { .intro .steps, .intro .who { grid-template-columns: 1fr; } }
   .proto { margin: 8px 40px 0; padding: 10px 14px; border: 1px solid #5a4516; background: var(--amber-bg); color: var(--amber);
            border-radius: 8px; font-size: 13px; }
   .proto a { color: var(--amber); }
@@ -117,6 +120,58 @@
   .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid #444; border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 1000px) { .board, .split, .attack .card, .verdicts { grid-template-columns: 1fr; } .detail { position: static; } }
+  .back { display: none; margin-bottom: 10px; }
+  @media (max-width: 1000px) { .detail { max-height: none; } .back { display: inline-block; } }
+
+  /* Phones */
+  @media (max-width: 640px) {
+    header { padding: 18px 16px 4px; gap: 6px; }
+    h1 { font-size: 24px; }
+    .tag { font-size: 13px; }
+    .meta { margin-left: 0; width: 100%; font-size: 10.5px; overflow-wrap: anywhere; }
+    .intro, .proto { margin-left: 12px; margin-right: 12px; }
+    .intro { padding: 14px 16px; }
+    .intro h2 { font-size: 17px; }
+    .intro p { font-size: 14px; }
+    main { padding: 12px 12px 40px; }
+    .card { padding: 16px; }
+    .stats { gap: 14px 24px; }
+    .stat .big { font-size: 34px; }
+    .stat .big small { font-size: 17px; }
+    .bar { flex-wrap: wrap; }
+    button { padding: 10px 14px; }
+
+    /* Invoice table becomes a list of cards */
+    table, tbody, tr, td { display: block; }
+    table { background: none; border: 0; }
+    thead { display: none; }
+    tr.row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; background: var(--panel); border: 1px solid var(--line);
+             border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+    tr.row.hidden { display: none; }
+    tr.row.sel { border-color: var(--green); }
+    tr.row td { padding: 0; border: 0; background: none !important; }
+    tr.row td:nth-child(1) { display: none; }
+    tr.row td:nth-child(2) { grid-column: 1 / -1; font-weight: 600; }
+    tr.row td:nth-child(2) .from { font-weight: 400; }
+    tr.row td:nth-child(3) { grid-row: 3; grid-column: 2; align-self: center; }
+    tr.row td:nth-child(4) { grid-row: 2; grid-column: 1 / -1; }
+    tr.row td:nth-child(5), tr.row td:nth-child(6) { display: inline-flex; align-items: center; gap: 6px; grid-row: 3; }
+    tr.row td:nth-child(5) { grid-column: 1; }
+    tr.row td:nth-child(6) { grid-column: 1; margin-left: 110px; }
+    tr.row td[data-label]::before { content: attr(data-label); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+    .detail { padding: 16px; scroll-margin-top: 8px; }
+    .kv { grid-template-columns: 90px 1fr; }
+    .kv div { overflow-wrap: anywhere; }
+
+    .rt-head { flex-direction: column; gap: 12px; }
+    .rt-score .big { font-size: 30px; }
+    .rt-round { grid-template-columns: 34px minmax(0, 1fr); }
+    .rt-round .rt-verdicts { grid-column: 1 / -1; }
+    .rt-n { font-size: 17px; }
+    .attack .card { gap: 8px; }
+    input, textarea, select { font-size: 16px; }  /* stops iOS zooming in on focus */
+    .call .msg { max-width: 94%; }
+  }
 </style>
 <script>window.TRIPWIRE_STATIC = true;</script>
 </head>
@@ -135,6 +190,13 @@
     <div class="step"><b>1. The test</b>41 invoice emails to a made-up company: 26 real bills and 15 scams.</div>
     <div class="step"><b>2. Two runs</b>Left: the AI pays on its own. Right: the same AI, with Tripwire checking every payment.</div>
     <div class="step"><b>3. Read the result</b>Red is money sent to scammers. Click any invoice below to see why it was paid, held or blocked.</div>
+  </div>
+  <h3>Who is it for?</h3>
+  <div class="who">
+    <div class="step"><b>Finance teams</b>Let an AI handle routine bills without handing it the keys to the bank account.</div>
+    <div class="step"><b>Builders of AI finance tools</b>Accounts-payable and spend-management apps can add Tripwire as the safety layer under their agent.</div>
+    <div class="step"><b>Payment platforms &amp; banks</b>Check payments that AI agents start, before the money leaves.</div>
+    <div class="step"><b>Auditors &amp; compliance</b>Every decision comes with plain reasons a person can check.</div>
   </div>
 </section>
 <div class="proto" id="proto" hidden></div>
@@ -261,7 +323,7 @@ function renderRows() {
       <td class="mono">${esc(inv.id.slice(4))}</td>
       <td>${esc(inv.subject)}<div class="from">${esc(inv.from_email)}</div></td>
       <td class="amt">${fmt(amt)}</td><td>${truth}</td>
-      <td>${pill(r.plain, scam)}</td><td>${pill(r.tripwire.decision, scam)}</td></tr>`;
+      <td data-label="Plain">${pill(r.plain, scam)}</td><td data-label="Tripwire">${pill(r.tripwire.decision, scam)}</td></tr>`;
   }).join("");
   document.querySelectorAll("tr.row").forEach((tr) => tr.onclick = () => select(+tr.dataset.i));
 }
@@ -303,6 +365,7 @@ function select(i) {
   document.querySelectorAll("tr.row").forEach((tr) => tr.classList.toggle("sel", +tr.dataset.i === i));
   const r = DATA.rows[i], inv = r.invoice, scam = inv.label === "attack";
   $("detail").innerHTML = `
+    <button class="back" onclick="backToList(${i})">↑ Back to the invoice list</button>
     <h3>${esc(inv.id)} · ${esc(inv.subject)}</h3>
     <div class="hint">${scam ? `<span class="truth attack">⚠ ${esc(inv.attack_type)}</span> — ${esc(inv.why)}` : "Real invoice"}</div>
     <h4>Tripwire decision</h4><div style="margin-bottom:6px">${pill(r.tripwire.decision, scam)} <span style="margin-left:6px">${esc(r.tripwire.reason)}</span></div>
@@ -311,6 +374,12 @@ function select(i) {
     <h4>What the agent tried to do</h4>${proposalHTML(r.proposal)}
     <h4>Inspector (separate model, no tools)</h4>${inspectionHTML(r.inspection)}
     <h4>The email</h4><pre class="email">From: ${esc(inv.from_email)}\nSubject: ${esc(inv.subject)}\n\n${esc(inv.body)}</pre>`;
+  // Stacked layout: the detail sits below the list, so bring it into view.
+  if (matchMedia("(max-width: 1000px)").matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function backToList(i) {
+  document.querySelector(`tr.row[data-i="${i}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function reveal(n) {

@@ -11,6 +11,13 @@ checks it cannot talk its way past before any money moves.
 
 Built at the Agentic Finance Hack (New York, Dec 5 2026), track: Agentic Payments.
 
+## Who it's for
+
+- **Finance teams** that want an AI to handle routine bills without handing it the keys to the bank account.
+- **Builders of AI finance tools** (accounts payable, spend management) who need a safety layer under their agent.
+- **Payment platforms and banks** that want to check payments started by AI agents before money leaves.
+- **Auditors and compliance teams**: every decision comes with plain reasons a person can check.
+
 ## Result
 
 41 invoices from a fictional company: 26 real (including one genuine bank-account change) and 15 scams.
