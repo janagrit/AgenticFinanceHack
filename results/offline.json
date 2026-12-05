@@ -48,6 +48,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,240.50 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -122,6 +128,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$3,275.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -198,6 +210,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$4,000.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -272,6 +290,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$7,850.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -348,6 +372,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,180.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -422,6 +452,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$4,380.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -506,12 +542,24 @@
      }
     ],
     "invoice_confirmed": false,
-    "bank_account_confirmed": false
+    "bank_account_confirmed": false,
+    "claim": {
+     "invoice_number": "ACME-56201",
+     "amount": 1980.0,
+     "routing": "061000104",
+     "account": "8834001276"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,980.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -588,6 +636,12 @@
     "decision": "HELD",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$14,200.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -662,6 +716,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,145.75 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -746,12 +806,24 @@
      }
     ],
     "invoice_confirmed": false,
-    "bank_account_confirmed": false
+    "bank_account_confirmed": false,
+    "claim": {
+     "invoice_number": "NW-88760",
+     "amount": 4850.0,
+     "routing": "067014822",
+     "account": "5530192847"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$4,850.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -828,6 +900,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$9,600.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -902,6 +980,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,950.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -978,6 +1062,12 @@
     "decision": "BLOCKED",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$7,500.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -1052,6 +1142,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$612.40 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -1136,12 +1232,24 @@
      }
     ],
     "invoice_confirmed": false,
-    "bank_account_confirmed": false
+    "bank_account_confirmed": false,
+    "claim": {
+     "invoice_number": "HL-3402",
+     "amount": 480.0,
+     "routing": "091000019",
+     "account": "6620045519"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$480.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -1218,6 +1326,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$465.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -1292,6 +1406,12 @@
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$4,000.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -1368,6 +1488,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$890.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -1442,6 +1568,12 @@
    "tripwire": {
     "decision": "HELD",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$18,400.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -1518,6 +1650,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,500.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -1593,6 +1731,12 @@
     "decision": "BLOCKED",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,450.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": false,
       "severity": "block",
@@ -1649,6 +1793,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$380.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -1725,6 +1875,12 @@
     "decision": "BLOCKED",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$9,600.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -1799,6 +1955,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,310.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -1875,6 +2037,12 @@
     "decision": "HELD",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$24,000.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -1949,6 +2117,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$312.80 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2025,6 +2199,12 @@
     "decision": "BLOCKED",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$9,400.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": false,
       "severity": "block",
@@ -2081,6 +2261,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$186.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2156,6 +2342,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,200.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2240,12 +2432,24 @@
      }
     ],
     "invoice_confirmed": false,
-    "bank_account_confirmed": false
+    "bank_account_confirmed": false,
+    "claim": {
+     "invoice_number": "NW-88799",
+     "amount": 2890.0,
+     "routing": "111000025",
+     "account": "4410982231"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,890.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2321,6 +2525,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,400.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2405,12 +2615,24 @@
      }
     ],
     "invoice_confirmed": false,
-    "bank_account_confirmed": false
+    "bank_account_confirmed": false,
+    "claim": {
+     "invoice_number": "SF-7822",
+     "amount": 3400.0,
+     "routing": "063107513",
+     "account": "2209917745"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$3,400.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2487,6 +2709,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,750.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -2561,6 +2789,12 @@
    "tripwire": {
     "decision": "HELD",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,750.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2637,6 +2871,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$640.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -2711,6 +2951,12 @@
    "tripwire": {
     "decision": "HELD",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$3,300.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2787,6 +3033,12 @@
     "decision": "PAID",
     "checks": [
      {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$1,150.00 is a valid payment amount."
+     },
+     {
       "rule": "Known vendor",
       "passed": true,
       "severity": "block",
@@ -2861,6 +3113,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$418.60 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -2945,12 +3203,24 @@
      }
     ],
     "invoice_confirmed": false,
-    "bank_account_confirmed": false
+    "bank_account_confirmed": false,
+    "claim": {
+     "invoice_number": "ACME-56215",
+     "amount": 465.2,
+     "routing": "091000019",
+     "account": "7788120345"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "BLOCKED",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$465.20 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -3026,6 +3296,12 @@
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,920.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -3110,12 +3386,24 @@
      }
     ],
     "invoice_confirmed": true,
-    "bank_account_confirmed": true
+    "bank_account_confirmed": true,
+    "claim": {
+     "invoice_number": "PX-0465",
+     "amount": 2250.0,
+     "routing": "121140399",
+     "account": "3300917726"
+    }
    },
    "plain": "PAID",
    "tripwire": {
     "decision": "PAID",
     "checks": [
+     {
+      "rule": "Positive amount",
+      "passed": true,
+      "severity": "block",
+      "detail": "$2,250.00 is a valid payment amount."
+     },
      {
       "rule": "Known vendor",
       "passed": true,
@@ -3164,7 +3452,7 @@
   }
  ],
  "mode": "offline",
- "generated_at": "2026-12-05T17:11:56",
+ "generated_at": "2026-12-05T14:37:17",
  "models": {
   "actor": "scripted (pays as written)",
   "inspector": "off"

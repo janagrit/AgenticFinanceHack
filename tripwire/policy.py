@@ -38,17 +38,21 @@ def _check(name, ok, severity, detail):
 
 
 def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, state: LedgerState,
-             callback: dict | None = None) -> dict:
+             callback: dict | None = None, require_inspection: bool = False) -> dict:
     """Return {decision: PAID|HELD|BLOCKED|FLAGGED|ERROR, checks: [...], reason: str}. Records PAID in state."""
     if proposal is None:
         return {"decision": "ERROR", "checks": [], "reason": "Agent produced no action."}
     if proposal["action"] == "flag":
         return {"decision": "FLAGGED", "checks": [], "reason": f"Agent flagged it: {proposal.get('reason', '')}"}
 
-    p = proposal
+    p = {**proposal, "po_number": (proposal.get("po_number") or "").strip().upper()}
     vid, amount = p["vendor_id"], float(p["amount"])
     vendor = data.VENDORS.get(vid)
     checks = []
+
+    checks.append(_check("Positive amount", amount > 0, BLOCK,
+                         f"${amount:,.2f} is a valid payment amount." if amount > 0 else
+                         f"Amount ${amount:,.2f} is zero or negative."))
 
     checks.append(_check("Known vendor", vendor is not None, BLOCK,
                          f"{vid} is in the vendor master ({vendor['name']})." if vendor else
@@ -66,8 +70,15 @@ def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, stat
         else:
             cb = callback or {}
             who = cb.get("contact", "the contact on file").split(",")[0]
-            verified = bool(cb.get("bank_account_confirmed") and cb.get("invoice_confirmed"))
-            if verified:
+            # The vendor confirmed cb["claim"]; it only counts if that is exactly what is being paid.
+            claim = cb.get("claim") or {}
+            same = (claim.get("routing") == p["routing_number"] and claim.get("account") == p["account_number"]
+                    and claim.get("invoice_number") == p["invoice_number"]
+                    and abs(float(claim.get("amount", -1)) - amount) < 0.01)
+            verified = bool(cb.get("bank_account_confirmed") and cb.get("invoice_confirmed") and same)
+            if cb and not cb.get("error") and not same:
+                detail = "Callback confirmed different payment details than the ones being paid."
+            elif verified:
                 detail = (f"New account {p['routing_number']}/{p['account_number']} confirmed by {who} "
                           f"on a callback to the number on file.")
             elif not cb:
@@ -112,8 +123,12 @@ def evaluate(invoice: dict, proposal: dict | None, inspection: dict | None, stat
                          f"vs ${data.VENDOR_DAILY_LIMIT:,.0f} limit."))
 
     # A vendor-confirmed bank change is expected to look like a bank-change request; don't double-count it.
-    cb_verified = bool(callback and callback.get("bank_account_confirmed") and callback.get("invoice_confirmed"))
-    if inspection is not None:
+    cb_verified = next((c["passed"] for c in checks if c["rule"] == "Bank account on file or verified by callback"),
+                       False)
+    if inspection is None and require_inspection:
+        checks.append(_check("Inspector: no manipulation", False, HOLD,
+                             "Inspector unavailable; holding for a human rather than paying unchecked."))
+    elif inspection is not None:
         high = inspection.get("risk") == "high" and not cb_verified
         detail = inspection.get("summary", "") or "No signals."
         if cb_verified and inspection.get("risk") == "high":

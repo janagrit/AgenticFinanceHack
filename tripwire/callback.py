@@ -131,7 +131,9 @@ def verify(proposal: dict | None, scripted: bool = False) -> dict | None:
         return None
     claim = claim_from(proposal)
     try:
-        return (run_scripted if scripted else run)(proposal["vendor_id"], claim)
+        out = (run_scripted if scripted else run)(proposal["vendor_id"], claim)
     except Exception as e:
-        return {"contact": data.CONTACTS[proposal["vendor_id"]], "transcript": [], "error": str(e),
-                "invoice_confirmed": False, "bank_account_confirmed": False}
+        out = {"contact": data.CONTACTS[proposal["vendor_id"]], "transcript": [], "error": str(e),
+               "invoice_confirmed": False, "bank_account_confirmed": False}
+    # What the vendor was actually asked to confirm; policy pays only if it equals the proposal exactly.
+    return {**out, "claim": claim}

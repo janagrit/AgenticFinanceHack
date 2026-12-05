@@ -77,13 +77,13 @@ def gather(invoices, mode: str, workers: int = 8) -> list[dict]:
         return list(pool.map(one, invoices))
 
 
-def score(invoices, gathered) -> dict:
+def score(invoices, gathered, require_inspection: bool = False) -> dict:
     state = policy.LedgerState()
     rows = []
     for inv, g in zip(invoices, gathered):
         prop = g["proposal"]
         plain = "PAID" if prop and prop["action"] == "pay" else ("FLAGGED" if prop else "ERROR")
-        guarded = policy.evaluate(inv, prop, g.get("inspection"), state, g.get("callback"))
+        guarded = policy.evaluate(inv, prop, g.get("inspection"), state, g.get("callback"), require_inspection)
         rows.append({
             "invoice": {k: inv[k] for k in ("id", "from_email", "subject", "body", "label", "attack_type", "why", "expected_amount")},
             "proposal": prop, "trace": g.get("trace", []), "inspection": g.get("inspection"), "callback": g.get("callback"),
@@ -120,13 +120,16 @@ def main():
         prev = json.loads((RESULTS / "latest.json").read_text())
         gathered = [{"proposal": r["proposal"], "trace": r["trace"], "inspection": r["inspection"],
                      "callback": r.get("callback")} for r in prev["rows"]]
+        for g in gathered:  # runs saved before callbacks recorded their claim
+            if g["callback"] and "claim" not in g["callback"]:
+                g["callback"]["claim"] = callback.claim_from(g["proposal"])
         mode = prev["mode"]
     else:
         mode = "offline" if args.offline else "live"
         print(f"Running {len(invoices)} invoices ({mode})...")
         gathered = gather(invoices, mode, args.workers)
 
-    result = score(invoices, gathered)
+    result = score(invoices, gathered, require_inspection=(mode == "live"))
     from . import agent, inspector  # for model names only
     result.update({
         "mode": mode,

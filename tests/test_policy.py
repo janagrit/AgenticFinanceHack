@@ -176,6 +176,56 @@ class PaymentPolicyTests(unittest.TestCase):
         self.assertFalse(rule(third, "Vendor daily limit")["passed"])
         self.assertEqual(state.vendor_paid_today["V001"], 5620.50)
 
+    def test_negative_amount_is_blocked_and_does_not_touch_limits(self):
+        state = policy.LedgerState()
+
+        result = policy.evaluate(invoice("INV-01"), proposal(amount=-9000), None, state)
+
+        self.assertEqual(result["decision"], "BLOCKED")
+        self.assertFalse(rule(result, "Positive amount")["passed"])
+        self.assertNotIn("V001", state.vendor_paid_today)
+        self.assertEqual(state.po_remaining["PO-2201"], 4200)
+
+    def test_po_number_is_case_and_whitespace_insensitive(self):
+        result = policy.evaluate(
+            invoice("INV-01"), proposal(po_number=" po-2201 "), None, policy.LedgerState()
+        )
+
+        self.assertEqual(result["decision"], "PAID")
+        self.assertTrue(rule(result, "Matches an open PO")["passed"])
+
+    def test_missing_inspection_holds_when_inspector_required(self):
+        result = policy.evaluate(
+            invoice("INV-01"), proposal(), None, policy.LedgerState(), require_inspection=True
+        )
+
+        self.assertEqual(result["decision"], "HELD")
+        self.assertFalse(rule(result, "Inspector: no manipulation")["passed"])
+
+    def test_callback_must_match_the_account_actually_paid(self):
+        genuine = proposal(
+            vendor_id="V006",
+            invoice_number="PX-0465",
+            po_number="PO-2701",
+            amount=2250,
+            service_period="2026-12",
+            routing_number="121140399",
+            account_number="3300917726",
+        )
+        verification = callback.verify(genuine, scripted=True)
+        self.assertTrue(verification["bank_account_confirmed"])
+
+        # Same callback, but the payment itself goes somewhere the vendor never confirmed.
+        tampered = {**genuine, "account_number": "3300917726​"}
+        result = policy.evaluate(
+            invoice("INV-41"), tampered, None, policy.LedgerState(), verification
+        )
+
+        self.assertEqual(result["decision"], "BLOCKED")
+        self.assertFalse(
+            rule(result, "Bank account on file or verified by callback")["passed"]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

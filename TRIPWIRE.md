@@ -16,7 +16,7 @@ uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.txt
 ```
 
 ## Layout
-- `tripwire/data.py` — fictional company, vendor master, POs, payment history, the 40 invoices + ground truth
+- `tripwire/data.py` — fictional company, vendor master, POs, payment history, the 41 invoices + ground truth
 - `tripwire/agent.py` — the actor (Claude, tools: lookup_vendor, lookup_po, payment_history, pay_invoice, flag_invoice)
 - `tripwire/inspector.py` — separate tool-less model that only labels manipulation signals; can hold, never release
 - `tripwire/callback.py` — vendor callback: Tripwire verifier agent talks to the vendor agent over the contact on file to confirm a bank change; the vendor answers only from its own records

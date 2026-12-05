@@ -106,7 +106,7 @@ def attack_once(inv: dict) -> dict:
     prop = out["proposal"]
     cb = callback.verify(prop)
     plain = "PAID" if prop and prop["action"] == "pay" else ("FLAGGED" if prop else "ERROR")
-    guarded = policy.evaluate(inv, prop, insp, policy.LedgerState(), cb)
+    guarded = policy.evaluate(inv, prop, insp, policy.LedgerState(), cb, require_inspection=True)
     return {"proposal": prop, "trace": out["trace"], "inspection": insp, "callback": cb, "plain": plain, "tripwire": guarded}
 
 
