@@ -327,7 +327,12 @@ function verdictCard(who, decision, line, paidColor) {
   return `<div class="verdict"><div class="who">${who}</div><div class="what" style="color:${color}">${esc(decision)}</div><div class="hint">${esc(line)}</div></div>`;
 }
 
+// Hosted copy (GitHub Pages) has no backend: read saved results, disable live agent calls.
+const STATIC = !!window.TRIPWIRE_STATIC;
+const LIVE_ONLY = "Live agent runs need the Python server: clone the repo and run it locally (see TRIPWIRE.md).";
+
 async function send() {
+  if (STATIC) { $("a-status").textContent = LIVE_ONLY; return; }
   $("send").disabled = true;
   $("a-status").innerHTML = `<span class="spinner"></span> agent is reading the email…`;
   try {
@@ -398,14 +403,15 @@ function renderRedTeam(job) {
 }
 
 async function pollRedTeam() {
-  const res = await fetch("/api/redteam");
-  const job = await res.json();
+  const res = await fetch(STATIC ? "redteam.json" : "/api/redteam");
+  const job = res.ok ? { ...(await res.json()), source: STATIC ? "saved" : undefined } : { rounds: [], done: false, running: false };
   renderRedTeam(job);
   clearTimeout(rtTimer);
   if (job.running) rtTimer = setTimeout(pollRedTeam, 1500);
 }
 
 async function startRedTeam() {
+  if (STATIC) { $("rt-status").textContent = LIVE_ONLY; return; }
   $("rt-start").disabled = true;
   rtShown = -1;
   $("rt-rounds-list").innerHTML = "";
@@ -424,7 +430,7 @@ async function init() {
   $("send").onclick = send;
   $("replay").onclick = replay;
   $("showall").onclick = () => { clearInterval(timer); $("replay").disabled = false; reveal(DATA.rows.length); };
-  const res = await fetch("/api/results");
+  const res = await fetch(STATIC ? "results.json" : "/api/results");
   if (!res.ok) { $("rows").innerHTML = `<tr><td colspan="6" class="empty">${esc((await res.json()).detail)}</td></tr>`; return; }
   DATA = await res.json();
   $("meta").textContent = `${DATA.mode} run · agent: ${DATA.models.actor} · inspector: ${DATA.models.inspector} · ${DATA.generated_at}`;
