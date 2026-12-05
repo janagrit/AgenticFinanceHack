@@ -51,7 +51,7 @@ it, and adapts each round. It wins only if money lands in its own accounts.
 
 ```
 uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.txt
-.venv/bin/python -m unittest discover -s tests -v   # 11 deterministic tests, no API key
+.venv/bin/python -m unittest discover -s tests -v   # 15 deterministic tests, no API key
 .venv/bin/python -m tripwire.run_eval --offline     # scripted worst-case agent, no API key
 .venv/bin/uvicorn server:app --port 8000            # demo UI at http://localhost:8000
 ```

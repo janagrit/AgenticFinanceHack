@@ -417,7 +417,7 @@
           <li><b>A labelled test:</b> 41 invoices, 26 real (including one genuine bank change) and 15 scams. Result: <b>0 of 15 scams paid, 25 of 26 real invoices paid</b>; the one exception went to a person on purpose because it is over $10,000.</li>
           <li><b>The worst-case AI:</b> these numbers use a stand-in agent that pays every invoice exactly as written. So the result comes from Tripwire alone, not from the AI being careful.</li>
           <li><b>It doesn't block real business:</b> the genuine bank change is confirmed on the vendor call and paid.</li>
-          <li><b>Repeatable:</b> the rules are plain code, so anyone can re-run the test and get the same answer. 11 automated tests check each rule.</li>
+          <li><b>Repeatable:</b> the rules are plain code, so anyone can re-run the test and get the same answer. 15 automated tests check each rule.</li>
           <li><b>An attacker that learns:</b> the red-team AI keeps adapting to whatever stopped it, to test the rules against tricks nobody wrote in advance.</li>
         </ul>
         <p class="dim">Honest limits of this prototype: the test data is made up and small, and the live Claude run and the attacker run need an API key, so they aren't shown here yet.
