@@ -26,9 +26,12 @@ def demo_video():
     return FileResponse(ROOT / "static" / "demo.mp4", media_type="video/mp4")
 
 
-@app.get("/demo-poster.jpg")
-def demo_poster():
-    return FileResponse(ROOT / "static" / "demo-poster.jpg", media_type="image/jpeg")
+@app.get("/{name}", include_in_schema=False)
+def demo_media(name: str):
+    types = {"demo-poster.jpg": "image/jpeg", "demo-flow.mp4": "video/mp4", "demo-flow-poster.jpg": "image/jpeg"}
+    if name not in types:
+        raise HTTPException(404)
+    return FileResponse(ROOT / "static" / name, media_type=types[name])
 
 
 @app.get("/api/results")

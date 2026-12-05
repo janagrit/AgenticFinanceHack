@@ -92,7 +92,15 @@
   }
 
   .demo { margin-top: 34px; }
-  .demo video { display: block; width: 100%; max-width: 980px; height: auto; aspect-ratio: 16 / 9;
+  .vids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .vid { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .vid figcaption { font-size: 15px; min-height: 4.4em; }
+  .vid-n { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%;
+           background: var(--green); color: var(--on-green); font: 700 12px ui-monospace, Menlo, monospace; vertical-align: 1px; }
+  .vid .dim { color: var(--dim); font-size: 13px; }
+  .vid-sub { display: block; margin-top: 4px; color: var(--text-2); font-size: 13.5px; text-wrap: pretty; }
+  @media (max-width: 800px) { .vids { grid-template-columns: 1fr; } .vid figcaption { min-height: 0; } }
+  .demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain;
                 border: 1px solid var(--line); border-radius: 14px; background: var(--sunken); box-shadow: var(--shadow); }
 
   .ext { margin-top: 34px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
@@ -456,10 +464,23 @@
 
   <section class="demo" id="demo">
     <div class="sec-head"><h2>Watch the demo</h2>
-      <p>10 seconds: the Gmail extension in use. Red stops a fake sender, yellow asks you to check, green means safe to pay.
-        A concept video made with AI; to see the real thing, try the sample inbox below.</p></div>
-    <video src="demo.mp4" poster="demo-poster.jpg" controls playsinline preload="metadata" width="1280" height="720"
-           aria-label="Concept video: Tripwire warning cards on invoice emails in Gmail"></video>
+      <p>Two short videos: first the idea, then the real flow.</p></div>
+    <div class="vids">
+      <figure class="vid">
+        <figcaption><span class="vid-n">1</span><b>The idea</b> <span class="dim">· 10 s, sound</span>
+          <span class="vid-sub">Tripwire in Gmail: red stops a fake sender, yellow asks you to check, green is safe to pay.
+            A concept video made with AI.</span></figcaption>
+        <video src="demo.mp4" poster="demo-poster.jpg" controls playsinline preload="metadata" width="1280" height="720"
+               aria-label="Concept video: Tripwire warning cards on invoice emails in Gmail"></video>
+      </figure>
+      <figure class="vid">
+        <figcaption><span class="vid-n">2</span><b>How it works</b> <span class="dim">· 23 s, no sound</span>
+          <span class="vid-sub">A real run of this page: the inbox runs, a scam from a hacked vendor mailbox is blocked after the
+            vendor call, and a genuine bank change is paid.</span></figcaption>
+        <video src="demo-flow.mp4" poster="demo-flow-poster.jpg" controls muted playsinline preload="metadata" width="1358" height="722"
+               aria-label="Screen recording of the Tripwire demo"></video>
+      </figure>
+    </div>
   </section>
 
   <section class="ext" id="extension">
