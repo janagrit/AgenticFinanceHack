@@ -24,4 +24,9 @@ assert.strictEqual(caught.length, attacks.length, "every scam should be flagged"
 const expectedFlags = new Set(["INV-08", "INV-41"]); // over the approval limit; genuine bank change needs a call
 for (const x of legit) if (!clean.includes(x)) assert.ok(expectedFlags.has(x.e.id), `unexpected flag on ${x.e.id}`);
 assert.strictEqual(T.analyze({ from: "friend@example.com", subject: "Lunch?", body: "Tacos at 1?" }, records).verdict, "skip");
+// Unclear invoices are never "safe": a known vendor with no amount or bank details gets a hold.
+const v = records.vendors[0];
+const unclear = T.analyze({ from: "billing@" + v.domain, subject: "Invoice", body: "Hi, invoice attached as PDF. Thanks!" }, records);
+assert.strictEqual(unclear.verdict, "hold", "unclear invoice should not look safe");
+assert.ok(unclear.items.some((i) => /Couldn't read/.test(i.text) && /attachment/.test(i.text)));
 console.log("ok");

@@ -157,7 +157,16 @@
     if (fields.amount != null && records.approval_limit && fields.amount > records.approval_limit)
       add("hold", `${money(fields.amount)} is over the ${money(records.approval_limit)} limit: needs a second approver`);
 
-    // 4. Pressure and manipulation in the wording
+    // 4. Unclear invoice: never call it safe if the key details couldn't be read.
+    const onFile = !hasBank && /\b(account|bank details|details) (we have |you have )?on file\b/i.test(text);
+    if (onFile && vendor) add("ok", "Asks you to pay the account you already have on file");
+    const missing = [fields.amount == null && "the amount", !fields.routing && !onFile && "the bank details"].filter(Boolean);
+    if (missing.length) {
+      const pdf = /\b(attached|attachment|see (the )?pdf|\.pdf)\b/i.test(text) ? " It may be in the attachment, which Tripwire can't read." : "";
+      add("hold", `Couldn't read ${missing.join(" or ")} in this email, so it can't be checked.${pdf} Check the invoice itself before paying`);
+    }
+
+    // 5. Pressure and manipulation in the wording
     for (const s of SIGNALS) if (s.re.test(text)) add(s.level, s.text);
 
     const verdict = items.some((i) => i.level === "block") ? "block" : items.some((i) => i.level === "hold") ? "hold" : "ok";
