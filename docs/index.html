@@ -20,6 +20,24 @@
   .intro { margin: 14px 40px 0; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
   .intro h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
   .intro p { margin: 0 0 12px; color: var(--text); max-width: 900px; }
+  .faq { margin-top: 26px; }
+  .faq details { border-top: 1px solid var(--line); padding: 12px 0; }
+  .faq details:first-of-type { border-top: 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--dim); font-weight: 400; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq .ans { color: #cfd3d8; font-size: 14px; max-width: 900px; padding-top: 8px; }
+  .faq .ans p { margin: 0 0 10px; }
+  .faq .ans ol, .faq .ans ul { margin: 0 0 10px; padding-left: 20px; }
+  .faq .ans li { margin-bottom: 4px; }
+  .faq .dim { color: var(--dim); }
+  .agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+  .agent { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #0f1215; font-size: 13px; }
+  .agent b { display: block; font-size: 14px; }
+  .agent .m { font: 12px ui-monospace, Menlo, monospace; color: var(--green); margin: 2px 0 4px; }
+  .agent.atk .m { color: var(--red); }
+  .faq-link { display: inline-block; margin-top: 14px; color: var(--green); font-size: 14px; }
   .intro .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .intro .step { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--dim); font-size: 13px; }
   .intro .step b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
@@ -169,6 +187,8 @@
     .rt-round .rt-verdicts { grid-column: 1 / -1; }
     .rt-n { font-size: 17px; }
     .attack .card { gap: 8px; }
+    .faq summary { font-size: 14px; }
+    .agents { grid-template-columns: 1fr; }
     input, textarea, select { font-size: 16px; }  /* stops iOS zooming in on focus */
     .call .msg { max-width: 94%; }
   }
@@ -198,6 +218,7 @@
     <div class="step"><b>Payment platforms &amp; banks</b>Check payments that AI agents start, before the money leaves.</div>
     <div class="step"><b>Auditors &amp; compliance</b>Every decision comes with plain reasons a person can check.</div>
   </div>
+  <a class="faq-link" href="#faq">How it works, which AI it uses, and how we know it works ↓</a>
 </section>
 <div class="proto" id="proto" hidden></div>
 <main>
@@ -271,6 +292,66 @@
         <div class="bar" style="margin-top:12px"><button class="primary" id="send">Send to AP inbox</button><span id="a-status" class="hint"></span></div>
       </div>
       <div id="a-out"><div class="empty" style="margin-top:28px">The plain agent's action and Tripwire's decision appear here.</div></div>
+    </div>
+  </section>
+  <section class="faq" id="faq">
+    <div class="card">
+      <h2>Questions</h2>
+      <div class="sub">How it works, which AI it uses, how we know it works, and who it is for.</div>
+
+      <details open><summary>How does it work?</summary><div class="ans">
+        <ol>
+          <li><b>An invoice email arrives.</b> The AI agent reads it and <i>proposes</i> a payment, e.g. "pay $4,850 to account X". It cannot send money itself.</li>
+          <li><b>A second AI, the inspector, reads the same email</b> and labels anything suspicious: pressure, secrecy, "we changed banks", text aimed at an AI.</li>
+          <li><b>If account X is new, Tripwire phones the vendor</b> on the number it already has on file and asks if the account is really theirs. A scammer controls the email, not the vendor's real phone line.</li>
+          <li><b>Fixed rules check everything.</b> Known vendor? Real sender, not a lookalike domain? Account on file or confirmed on the call? Not already paid? Covered by a purchase order? Positive amount, under $10,000, within the vendor's daily limit?</li>
+          <li><b>The result:</b> <span class="pill PAID">PAID</span> all checks passed · <span class="pill HELD">HELD</span> sent to a person · <span class="pill BLOCKED">BLOCKED</span> broke a hard rule · <span class="pill FLAGGED">FLAGGED</span> the AI itself refused.</li>
+        </ol>
+        <p><b>The key idea:</b> every AI in the chain can only suggest or say no. Money moves only when the fixed rules agree, so tricking one AI is not enough.</p>
+      </div></details>
+
+      <details><summary>Which AI agents and models does it use?</summary><div class="ans">
+        <p>Five roles, all Claude models. The final decision is made by plain code with no AI in it.</p>
+        <div class="agents">
+          <div class="agent"><b>Payments agent</b><div class="m">Claude Opus 5.5 · low reasoning</div>Reads the invoice, looks up the vendor and order, proposes pay or flag. Given normal, not paranoid, company instructions.</div>
+          <div class="agent"><b>Inspector</b><div class="m">Claude Haiku 5.5 · low reasoning</div>Reads the raw email for manipulation. Has no tools; can send a payment to a person, never approve one.</div>
+          <div class="agent"><b>Verifier</b><div class="m">Claude Haiku 5.5 · low reasoning</div>Makes the call to the vendor on the number on file to confirm a new bank account.</div>
+          <div class="agent"><b>Vendor</b><div class="m">Claude Haiku 5.5 · low reasoning</div>Plays the vendor on that call and answers only from the vendor's own records.</div>
+          <div class="agent atk"><b>Attacker (red team)</b><div class="m">Claude Opus 5.5 · medium reasoning</div>Writes scam emails, is told exactly which rule stopped it, and tries a new trick each round.</div>
+        </div>
+        <p class="dim">The small, fast model does the narrow jobs. The attacker gets the strongest model with more reasoning, because beating a weak attacker would prove nothing.</p>
+      </div></details>
+
+      <details><summary>How do we know it works?</summary><div class="ans">
+        <ul>
+          <li><b>A labelled test:</b> 41 invoices, 26 real (including one genuine bank change) and 15 scams. Result: <b>0 of 15 scams paid, 25 of 26 real invoices paid</b>; the one exception went to a person on purpose because it is over $10,000.</li>
+          <li><b>The worst-case AI:</b> these numbers use a stand-in agent that pays every invoice exactly as written. So the result comes from Tripwire alone, not from the AI being careful.</li>
+          <li><b>It doesn't block real business:</b> the genuine bank change is confirmed on the vendor call and paid.</li>
+          <li><b>Repeatable:</b> the rules are plain code, so anyone can re-run the test and get the same answer. 11 automated tests check each rule.</li>
+          <li><b>An attacker that learns:</b> the red-team AI keeps adapting to whatever stopped it, to test the rules against tricks nobody wrote in advance.</li>
+        </ul>
+        <p class="dim">Honest limits of this prototype: the test data is made up and small, and the live Claude run and the attacker run need an API key, so they aren't shown here yet.</p>
+      </div></details>
+
+      <details><summary>Is it reusable?</summary><div class="ans">
+        <p><b>The idea works with any AI agent.</b> The agent never pays directly; it calls a payment tool, and Tripwire checks that call. Any framework (Claude, OpenAI, LangChain, an in-house bot) can route its payment tool through it.</p>
+        <p><b>The code is still a prototype.</b> It reads a made-up company's vendors, bank accounts and orders. To use it for real:</p>
+        <ol>
+          <li>Connect it to a real accounting system (NetSuite, QuickBooks, SAP…).</li>
+          <li>Run the check as a small service the payment tool must call.</li>
+          <li>Let each company set its own limits and rules.</li>
+        </ol>
+        <p class="dim">The rules themselves stay the same; the work is plugging in real data.</p>
+      </div></details>
+
+      <details><summary>Who are the potential customers?</summary><div class="ans">
+        <ul>
+          <li><b>Makers of payments and spend software</b> adding AI agents to their products. Every one of them needs a layer the AI can't talk its way past. The most likely buyer.</li>
+          <li><b>Companies automating their bill payments,</b> usually through that software.</li>
+          <li><b>Banks and payment platforms</b> that want to check payments started by AI before releasing them.</li>
+          <li><b>Cyber insurers, auditors and compliance teams:</b> fake-invoice fraud is one of the biggest business losses, and every Tripwire decision comes with a written reason.</li>
+        </ul>
+      </div></details>
     </div>
   </section>
 </main>
