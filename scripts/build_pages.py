@@ -33,6 +33,8 @@ def main():
         (OUT / "redteam.json").unlink(missing_ok=True)
     if (ROOT / "static" / "demo.mp4").exists():
         shutil.copy(ROOT / "static" / "demo.mp4", OUT / "demo.mp4")
+    if (ROOT / "static" / "demo-poster.jpg").exists():
+        shutil.copy(ROOT / "static" / "demo-poster.jpg", OUT / "demo-poster.jpg")
     ext = ROOT / "extension"
     if ext.exists():
         # The extension's sample inbox works as a plain web page, and judges can download the extension itself.

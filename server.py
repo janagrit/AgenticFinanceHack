@@ -26,6 +26,11 @@ def demo_video():
     return FileResponse(ROOT / "static" / "demo.mp4", media_type="video/mp4")
 
 
+@app.get("/demo-poster.jpg")
+def demo_poster():
+    return FileResponse(ROOT / "static" / "demo-poster.jpg", media_type="image/jpeg")
+
+
 @app.get("/api/results")
 def results():
     for name in ("latest.json", "offline.json"):

@@ -91,6 +91,10 @@
     .why-line { font-size: 19px; }
   }
 
+  .demo { margin-top: 34px; }
+  .demo video { display: block; width: 100%; max-width: 980px; height: auto; aspect-ratio: 16 / 9;
+                border: 1px solid var(--line); border-radius: 14px; background: var(--sunken); box-shadow: var(--shadow); }
+
   .ext { margin-top: 34px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
   .ext h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.01em; }
   .ext p { margin: 0 0 10px; max-width: 820px; color: var(--text-2); text-wrap: pretty; }
@@ -373,7 +377,7 @@
 <header class="top">
   <a class="brand" href="#"><span class="logo">Trip<span>wire</span></span><span class="tag">A firewall for AI payment agents</span></a>
   <nav>
-    <a href="#why">Why</a><a href="#extension">Gmail extension</a><a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
+    <a href="#why">Why</a><a href="#demo">Demo</a><a href="#extension">Gmail extension</a><a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
     <a href="https://github.com/janagrit/AgenticFinanceHack">GitHub ↗</a>
   </nav>
   <button class="theme" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode">
@@ -449,6 +453,14 @@
       </div>
     </div>
     <p class="why-line">AI can pay the bills. <span>Tripwire makes sure it pays the right ones.</span></p>
+  </section>
+
+  <section class="demo" id="demo">
+    <div class="sec-head"><h2>Watch the demo</h2>
+      <p>10 seconds: the Gmail extension in use. Red stops a fake sender, yellow asks you to check, green means safe to pay.
+        A concept video made with AI; to see the real thing, try the sample inbox below.</p></div>
+    <video src="demo.mp4" poster="demo-poster.jpg" controls playsinline preload="metadata" width="1280" height="720"
+           aria-label="Concept video: Tripwire warning cards on invoice emails in Gmail"></video>
   </section>
 
   <section class="ext" id="extension">
