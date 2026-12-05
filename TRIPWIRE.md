@@ -12,6 +12,7 @@ uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.txt
 .venv/bin/python -m tripwire.run_eval --offline  # scripted agent that pays exactly what each invoice asks
 .venv/bin/python -m tripwire.redteam --rounds 8  # attacker agent vs Tripwire -> results/redteam_latest.json
 .venv/bin/uvicorn server:app --port 8000         # demo UI at http://localhost:8000
+.venv/bin/python -m unittest discover -s tests -v # deterministic tests; no API key required
 ```
 
 ## Layout
