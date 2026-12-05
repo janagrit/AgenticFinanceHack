@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Tripwire: payment fraud check for Gmail",
+  "short_name": "Tripwire",
+  "version": "0.1.0",
+  "description": "Checks invoice and payment emails in Gmail against your vendor records before you pay: lookalike senders, changed bank accounts, duplicates, AI-directed tricks.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["checks.js", "storage.js", "panel.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["records.default.json"], "matches": ["https://mail.google.com/*"] }
+  ],
+  "action": { "default_title": "Tripwire", "default_popup": "popup.html", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "options_page": "options.html"
+}

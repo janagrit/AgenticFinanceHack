@@ -1,0 +1,18 @@
+/* Shared look for the popup, settings and demo pages (matches the Tripwire site). */
+:root { color-scheme: light dark; --bg: #f6f5f1; --panel: #fff; --line: #e3e1d9; --text: #17191d; --dim: #5b616a; --green: #0d8551;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d0f12; --panel: #15181d; --line: #252a31; --text: #e7e9ec; --dim: #8b929c; --green: #3ccf8e; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+       -webkit-font-smoothing: antialiased; }
+h1 { font-size: 18px; margin: 0; letter-spacing: -0.02em; } h1 span { color: var(--green); }
+.dim { color: var(--dim); }
+button, a.btn { font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+button:active, a.btn:active { transform: scale(0.97); }
+button.primary, a.btn.primary { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { button:hover, a.btn:hover { filter: brightness(1.05); } }
+textarea { width: 100%; min-height: 360px; font: 12px/1.45 ui-monospace, Menlo, monospace; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text); }

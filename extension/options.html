@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tripwire · Your vendors &amp; records</title><link rel="stylesheet" href="ui.css">
+<style>
+  main { max-width: 860px; margin: 0 auto; padding: 28px 20px 40px; }
+  p { max-width: 680px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  #msg { font-size: 13px; }
+  .err { color: #c62f2f; } .good { color: var(--green); }
+  code { font: 12px ui-monospace, Menlo, monospace; }
+</style></head>
+<body><main>
+  <h1>Trip<span>wire</span> · your vendors &amp; records</h1>
+  <p class="dim">Tripwire compares every payment email with these records: each vendor's real email domain, the bank account you
+    have on file, and who to call. Purchase orders and past payments are optional; they catch duplicates and over-billing.
+    It's stored only in this browser (<code>chrome.storage.local</code>) and never sent anywhere. The sample data is a fictional company; replace it with yours.</p>
+  <textarea id="json" spellcheck="false" aria-label="Vendor records as JSON"></textarea>
+  <div class="bar">
+    <button class="primary" id="save">Save</button>
+    <button id="reset">Restore sample data</button>
+    <button id="clear">Forget remembered invoices</button>
+    <span id="msg" role="status"></span>
+  </div>
+  <p class="dim">Each vendor needs <code>id</code>, <code>name</code>, <code>domain</code>, <code>routing</code>, <code>account</code> and <code>contact</code>
+    (name, role, phone on file). <code>approval_limit</code> is the amount above which a second person must approve.</p>
+</main>
+<script src="storage.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tripwire · sample inbox</title><link rel="stylesheet" href="ui.css">
+<style>
+  header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .wrap { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: calc(100vh - 58px); }
+  .list { border-right: 1px solid var(--line); overflow: auto; max-height: calc(100vh - 58px); }
+  .item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+          padding: 10px 14px; background: none; }
+  .item[aria-current="true"] { background: var(--panel); box-shadow: inset 3px 0 0 var(--green); }
+  .item .s { font-weight: 600; font-size: 13px; } .item .f { font-size: 12px; color: var(--dim); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .dot.block { background: #c62f2f; } .dot.hold { background: #c98a12; } .dot.ok { background: #0d8551; }
+  .mail { padding: 22px 26px; max-width: 860px; }
+  .mail h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.01em; }
+  .meta { font-size: 13px; color: var(--dim); margin-bottom: 14px; }
+  pre { white-space: pre-wrap; font: 13px/1.5 ui-monospace, Menlo, monospace; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 10px; padding: 14px; margin: 0; }
+  .truth { font-size: 12px; margin-top: 10px; color: var(--dim); }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } .list { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); } }
+</style></head>
+<body>
+  <header><h1>Trip<span>wire</span> · sample inbox</h1>
+    <span class="dim">41 emails to a fictional company: 26 real, 15 scams. Click one to see what the extension shows in Gmail.</span></header>
+  <div class="wrap">
+    <nav class="list" id="list" aria-label="Sample emails"></nav>
+    <article class="mail" id="mail"></article>
+  </div>
+<script src="checks.js"></script>
+<script src="panel.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

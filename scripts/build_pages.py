@@ -7,6 +7,7 @@ red-team run) need the Python server and an API key, so the hosted copy shows sa
 """
 
 import shutil
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,15 @@ def main():
         (OUT / "redteam.json").unlink(missing_ok=True)
     if (ROOT / "static" / "demo.mp4").exists():
         shutil.copy(ROOT / "static" / "demo.mp4", OUT / "demo.mp4")
+    ext = ROOT / "extension"
+    if ext.exists():
+        # The extension's sample inbox works as a plain web page, and judges can download the extension itself.
+        shutil.rmtree(OUT / "extension", ignore_errors=True)
+        shutil.copytree(ext, OUT / "extension", ignore=shutil.ignore_patterns("*.zip", ".DS_Store"))
+        with zipfile.ZipFile(OUT / "tripwire-extension.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(ext.rglob("*")):
+                if f.is_file() and f.name != ".DS_Store":
+                    z.write(f, Path("tripwire-extension") / f.relative_to(ext))
     (OUT / ".nojekyll").write_text("")
     print(f"Built {OUT} from {results.name}" + (" + redteam_latest.json" if redteam.exists() else ""))
 

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tripwire</title><link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 300px; padding: 16px; }
+  p { margin: 8px 0 14px; font-size: 13px; }
+  .row { display: grid; gap: 8px; }
+  .stat { margin-top: 12px; font-size: 12px; }
+</style></head>
+<body>
+  <h1>Trip<span>wire</span></h1>
+  <p class="dim">Open an invoice or payment email in Gmail and Tripwire checks it before you pay. Everything runs in your browser.</p>
+  <div class="row">
+    <a class="btn primary" href="demo.html" target="_blank">Try it on sample emails</a>
+    <a class="btn" href="options.html" target="_blank">Your vendors &amp; records</a>
+  </div>
+  <div class="stat dim" id="stat"></div>
+  <script src="storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

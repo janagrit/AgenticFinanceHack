@@ -77,6 +77,19 @@
   .demo video { display: block; width: 100%; max-width: 980px; height: auto; aspect-ratio: 1358 / 722;
                 border: 1px solid var(--line); border-radius: 14px; background: var(--sunken); box-shadow: var(--shadow); }
 
+  .ext { margin-top: 34px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
+  .ext h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.01em; }
+  .ext p { margin: 0 0 10px; max-width: 820px; color: var(--text-2); text-wrap: pretty; }
+  .ext .ext-score { color: var(--dim); }
+  .ext .ext-score b { color: var(--green); }
+  .ext-cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+  .btn-link { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--btn-line);
+              background: var(--btn); color: var(--text); text-decoration: none; font-weight: 500;
+              transition: transform 160ms var(--ease-out), filter 150ms ease; }
+  .btn-link.primary { background: var(--green); border-color: var(--green); color: var(--on-green); font-weight: 600; }
+  .btn-link:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .btn-link:hover { filter: brightness(1.07); } }
+
   /* Pipeline: the "wire" every payment crosses */
   .wire { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.3fr 1.1fr; gap: 28px; margin: 18px 0 8px; }
   .wire::before { content: ""; position: absolute; left: 2%; right: 2%; top: 50%; height: 2px;
@@ -345,7 +358,7 @@
 <header class="top">
   <a class="brand" href="#"><span class="logo">Trip<span>wire</span></span><span class="tag">A firewall for AI payment agents</span></a>
   <nav>
-    <a href="#demo">Demo</a><a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
+    <a href="#demo">Demo</a><a href="#extension">Gmail extension</a><a href="#inbox">Results</a><a href="#redteam">Red team</a><a href="#fool">Try it</a><a href="#faq">How it works</a>
     <a href="https://github.com/janagrit/AgenticFinanceHack">GitHub ↗</a>
   </nav>
   <button class="theme" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode">
@@ -404,6 +417,22 @@
       <p>23 seconds, no sound: the inbox runs, a scam from a hacked vendor mailbox is blocked after the vendor call, and a genuine bank change is paid.</p></div>
     <video src="demo.mp4#t=0.1" controls muted playsinline preload="metadata" width="1358" height="722"
            aria-label="Screen recording of the Tripwire demo"></video>
+  </section>
+
+  <section class="ext" id="extension">
+    <div class="ext-copy">
+      <h2>Also for people: the Gmail extension</h2>
+      <p>The same checks, on the invoice email you have open in Gmail. Before you pay, Tripwire tells you if the sender is a lookalike,
+        the bank account isn't the one on file, the invoice was already paid, or the email is trying to rush or trick you, and who to call
+        on the number you already have. It runs entirely in your browser; nothing is sent anywhere.</p>
+      <p class="ext-score"><b>15 of 15</b> scams flagged on the same test emails, 24 of 26 real invoices left clean (the other two: over the
+        approval limit, and a genuine bank change it asks you to confirm by phone).</p>
+      <div class="ext-cta">
+        <a class="btn-link primary" href="extension/demo.html">Try the sample inbox</a>
+        <a class="btn-link" href="tripwire-extension.zip" download>Download the extension (.zip)</a>
+      </div>
+      <p class="hint">Install: unzip, open <span class="mono">chrome://extensions</span>, turn on Developer mode, click <b>Load unpacked</b> and pick the folder.</p>
+    </div>
   </section>
 
   <div class="sec-head" id="inbox">

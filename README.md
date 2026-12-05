@@ -47,11 +47,29 @@ Every payment ends as **PAID**, **HELD** (sent to a human), **BLOCKED** (hard ru
 A **red-team agent** (`tripwire/redteam.py`) plays a fraud crew: it writes scam emails, is told exactly which rule stopped
 it, and adapts each round. It wins only if money lands in its own accounts.
 
+## Gmail extension
+
+`extension/` is a Chrome extension that runs the same kind of checks on the invoice email you have open in Gmail, for people
+rather than agents: lookalike sender, bank account not on file, already paid, purchase-order problems, and manipulation
+(urgency, secrecy, text aimed at an AI). It tells you who to call on the number you already have. Everything runs in the browser
+against vendor records stored in `chrome.storage.local`; nothing is sent anywhere.
+
+On the same 41 emails it flags all 15 scams and leaves 24 of 26 real invoices clean (the other two: over the approval limit,
+and a genuine bank change it asks you to confirm by phone): `node tests/extension_checks.test.js`.
+
+- Try it without installing: https://janagrit.github.io/AgenticFinanceHack/extension/demo.html
+- Install: download `tripwire-extension.zip` from the site (or use the `extension/` folder), open `chrome://extensions`,
+  turn on Developer mode, **Load unpacked**, pick the folder. Edit your vendors from the toolbar icon.
+- Regenerate its sample data: `.venv/bin/python scripts/build_extension.py`
+
+Gmail's page structure isn't a public API, so the selectors in `extension/content.js` may need updating if Gmail changes.
+
 ## Run it
 
 ```
 uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.txt
 .venv/bin/python -m unittest discover -s tests -v   # 15 deterministic tests, no API key
+node tests/extension_checks.test.js                 # Gmail extension checks on the same 41 emails
 .venv/bin/python -m tripwire.run_eval --offline     # scripted worst-case agent, no API key
 .venv/bin/uvicorn server:app --port 8000            # demo UI at http://localhost:8000
 ```
